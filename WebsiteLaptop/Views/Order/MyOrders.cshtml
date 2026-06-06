@@ -1,0 +1,375 @@
+﻿@model List<WebsiteLaptop.Models.Order>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+
+    string q = ViewBag.Q as string ?? "";
+    string selectedStatus = ViewBag.Status as string ?? "";
+
+    string StatusText(string? status)
+    {
+        return status switch
+        {
+            "Cho xac nhan" => "Chờ xác nhận",
+            "Da duyet" => "Đã duyệt",
+            "Dang xu ly" => "Đang xử lý",
+            "Dang giao hang" => "Đang giao hàng",
+            "Da giao" => "Đã giao",
+            "Da huy" => "Đã hủy",
+            _ => status ?? "Đang cập nhật"
+        };
+    }
+
+    string StatusClass(string? status)
+    {
+        return status switch
+        {
+            "Cho xac nhan" => "bg-yellow-100 text-yellow-700",
+            "Da duyet" => "bg-blue-100 text-blue-700",
+            "Dang xu ly" => "bg-indigo-100 text-indigo-700",
+            "Dang giao hang" => "bg-purple-100 text-purple-700",
+            "Da giao" => "bg-green-100 text-green-700",
+            "Da huy" => "bg-red-100 text-red-700",
+            _ => "bg-gray-100 text-gray-700"
+        };
+    }
+
+    string PaymentText(string? method)
+    {
+        return method == "cod"
+            ? "Thanh toán khi nhận hàng"
+            : method ?? "Đang cập nhật";
+    }
+
+    string GetImage(WebsiteLaptop.Models.OrderItem? item)
+    {
+        var imageName = item?.Laptop?.Images?.FirstOrDefault(x => x.IsPrimary)?.url
+                        ?? item?.Laptop?.Images?.FirstOrDefault()?.url;
+
+        if (string.IsNullOrEmpty(imageName))
+        {
+            return "/images/laptops/no-img.jpg";
+        }
+
+        return imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+    }
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-10">
+            <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                Đơn hàng của tôi
+            </h1>
+
+            <p class="text-lg text-on-surface-variant">
+                Theo dõi trạng thái và thông tin các đơn hàng bạn đã đặt.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm flex items-center gap-5">
+                <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                </div>
+                <div>
+                    <div class="text-on-surface-variant">Tổng đơn hàng</div>
+                    <div class="text-[28px] font-bold text-on-surface">@ViewBag.TotalOrders</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm flex items-center gap-5">
+                <div class="w-12 h-12 rounded-full bg-yellow-100 text-yellow-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined">pending_actions</span>
+                </div>
+                <div>
+                    <div class="text-on-surface-variant">Chờ xác nhận</div>
+                    <div class="text-[28px] font-bold text-on-surface">@ViewBag.WaitingOrders</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm flex items-center gap-5">
+                <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                </div>
+                <div>
+                    <div class="text-on-surface-variant">Đang giao</div>
+                    <div class="text-[28px] font-bold text-on-surface">@ViewBag.ShippingOrders</div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm flex items-center gap-5">
+                <div class="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+                <div>
+                    <div class="text-on-surface-variant">Đã giao</div>
+                    <div class="text-[28px] font-bold text-on-surface">@ViewBag.CompletedOrders</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="get" class="bg-white border border-outline-variant rounded-xl p-4 shadow-sm mb-10">
+            <input type="hidden" name="page" value="1" />
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-8 relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                        search
+                    </span>
+                    <input name="q"
+                           value="@q"
+                           class="w-full h-[48px] pl-11 pr-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                           placeholder="Tìm theo mã đơn hàng, ví dụ: #DH-000001" />
+                </div>
+
+                <div class="md:col-span-3">
+                    <select name="status"
+                            class="w-full h-[48px] rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Cho xac nhan" selected="@(selectedStatus == "Cho xac nhan")">Chờ xác nhận</option>
+                        <option value="Da duyet" selected="@(selectedStatus == "Da duyet")">Đã duyệt</option>
+                        <option value="Dang xu ly" selected="@(selectedStatus == "Dang xu ly")">Đang xử lý</option>
+                        <option value="Dang giao hang" selected="@(selectedStatus == "Dang giao hang")">Đang giao hàng</option>
+                        <option value="Da giao" selected="@(selectedStatus == "Da giao")">Đã giao</option>
+                        <option value="Da huy" selected="@(selectedStatus == "Da huy")">Đã hủy</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-1">
+                    <button class="w-full h-[48px] bg-primary text-white rounded-lg font-semibold hover:bg-primary-container transition-all flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[20px]">filter_list</span>
+                        Lọc
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        @{
+            int currentPage = ViewBag.Page is int p ? p : 1;
+            int totalPages = ViewBag.TotalPages is int tp ? tp : 1;
+            int totalItems = ViewBag.TotalItems is int ti ? ti : 0;
+            int pageSize = ViewBag.PageSize is int ps ? ps : 5;
+
+            int fromItem = totalItems == 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+            int toItem = Math.Min(currentPage * pageSize, totalItems);
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="bg-white border border-outline-variant rounded-xl p-16 text-center shadow-sm">
+                <div class="w-28 h-28 rounded-full bg-surface-container-high flex items-center justify-center mx-auto mb-8">
+                    <span class="material-symbols-outlined text-outline text-[56px]">receipt_long</span>
+                </div>
+
+                <h2 class="text-[28px] font-semibold text-on-surface mb-3">
+                    Bạn chưa có đơn hàng nào
+                </h2>
+
+                <p class="text-on-surface-variant mb-8">
+                    Hãy khám phá các mẫu laptop và đặt hàng ngay hôm nay.
+                </p>
+
+                <a asp-controller="Laptop"
+                   asp-action="Index"
+                   class="inline-flex h-[48px] px-10 bg-primary text-white rounded-lg font-semibold items-center justify-center no-underline">
+                    Xem sản phẩm
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="space-y-6">
+                @foreach (var order in Model)
+                {
+                    var firstItem = order.OrderItems.FirstOrDefault();
+                    var distinctProductCount = order.OrderItems.Count;
+                    var totalQuantity = order.OrderItems.Sum(x => x.Quantity);
+                    var image = GetImage(firstItem);
+                    var firstProductName = firstItem?.Laptop?.Name ?? "Sản phẩm không còn tồn tại";
+
+                    <div class="bg-white border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+
+                        <div class="px-6 py-4 bg-surface-container-low border-b border-outline-variant flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="font-semibold text-on-surface">
+                                    #DH-@order.OrderId.ToString("D6")
+                                </span>
+
+                                <span class="px-3 py-1 rounded-full text-sm font-medium @StatusClass(order.Status)">
+                                    @StatusText(order.Status)
+                                </span>
+                            </div>
+
+                            <div class="text-on-surface-variant">
+                                Ngày đặt: @order.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="p-6 flex flex-col md:flex-row md:items-center gap-6">
+
+                            <img src="@image"
+                                 alt="@firstProductName"
+                                 class="w-24 h-24 object-contain rounded-lg border border-outline-variant bg-white" />
+
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-on-surface">
+                                    @firstProductName
+                                </h3>
+
+                                @if (distinctProductCount > 1)
+                                {
+                                    <p class="text-sm text-on-surface-variant mt-1">
+                                        và @(distinctProductCount - 1) sản phẩm khác
+                                    </p>
+                                }
+
+                                <p class="text-sm text-on-surface-variant mt-2">
+                                    Thanh toán: @PaymentText(order.PaymentMethod)
+                                </p>
+
+                                <p class="text-sm text-on-surface-variant">
+                                    Tổng số lượng: @totalQuantity
+                                </p>
+                            </div>
+
+                            <div class="md:text-right">
+                                <div class="text-[26px] font-bold text-primary mb-3">
+                                    @order.TotalAmount.ToString("N0")đ
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row md:justify-end gap-2">
+                                    <a asp-controller="Order"
+                                       asp-action="Details"
+                                       asp-route-id="@order.OrderId"
+                                       class="inline-flex h-[40px] px-5 bg-secondary-container text-on-secondary-container rounded-lg font-semibold hover:bg-secondary-fixed-dim transition-all items-center justify-center no-underline">
+                                        Xem chi tiết
+                                    </a>
+
+                                    @if (order.Status == "Cho xac nhan" && order.PaymentStatus != "paid")
+                                    {
+                                        <form asp-controller="Order"
+                                              asp-action="Cancel"
+                                              method="post"
+                                              class="m-0 order-cancel-form">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="id" value="@order.OrderId" />
+
+                                            <button type="submit"
+                                                    class="inline-flex h-[40px] px-5 border border-error text-error rounded-lg font-semibold hover:bg-red-50 transition-all items-center justify-center">
+                                                Hủy đơn
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (totalPages > 1)
+            {
+                <div class="mt-8 bg-white border border-outline-variant rounded-xl px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
+
+                    <div class="text-sm text-on-surface-variant">
+                        Hiển thị
+                        <span class="font-semibold text-on-surface">@fromItem</span>
+                        -
+                        <span class="font-semibold text-on-surface">@toItem</span>
+                        trong tổng số
+                        <span class="font-semibold text-on-surface">@totalItems</span>
+                        đơn hàng
+                    </div>
+
+                    <div class="flex items-center gap-2">
+
+                        <a asp-controller="Order"
+                           asp-action="MyOrders"
+                           asp-route-q="@q"
+                           asp-route-status="@selectedStatus"
+                           asp-route-page="@(currentPage - 1)"
+                           class="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center no-underline text-on-surface-variant @(currentPage <= 1 ? "pointer-events-none opacity-40" : "hover:bg-surface-container-low hover:text-primary")">
+                            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                        </a>
+
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            if (i == currentPage)
+                            {
+                                <span class="w-9 h-9 rounded-lg bg-primary text-white border border-primary font-semibold flex items-center justify-center">
+                                    @i
+                                </span>
+                            }
+                            else
+                            {
+                                <a asp-controller="Order"
+                                   asp-action="MyOrders"
+                                   asp-route-q="@q"
+                                   asp-route-status="@selectedStatus"
+                                   asp-route-page="@i"
+                                   class="w-9 h-9 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container-low hover:text-primary flex items-center justify-center font-semibold no-underline">
+                                    @i
+                                </a>
+                            }
+                        }
+
+                        <a asp-controller="Order"
+                           asp-action="MyOrders"
+                           asp-route-q="@q"
+                           asp-route-status="@selectedStatus"
+                           asp-route-page="@(currentPage + 1)"
+                           class="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center no-underline text-on-surface-variant @(currentPage >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-surface-container-low hover:text-primary")">
+                            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                        </a>
+
+                    </div>
+                </div>
+            }
+        }
+
+    </main>
+</div>
+
+<div id="orderCancelConfirmModal"
+     class="fixed inset-0 z-[10000] bg-black/40 hidden items-center justify-center px-4">
+    <div class="bg-white rounded-xl shadow-[0px_12px_30px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden">
+
+        <div class="p-6 border-b border-outline-variant">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-red-100 text-error flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">
+                        warning
+                    </span>
+                </div>
+
+                <div>
+                    <h3 class="text-[22px] font-semibold text-on-surface mb-1">
+                        Xác nhận hủy đơn hàng
+                    </h3>
+
+                    <p class="text-sm text-on-surface-variant leading-6">
+                        Bạn có chắc chắn muốn hủy đơn hàng này không? Thao tác này sẽ hoàn lại số lượng tồn kho và không thể hoàn tác trực tiếp.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 flex flex-col sm:flex-row justify-end gap-3 bg-surface-container-low">
+            <button type="button"
+                    onclick="closeOrderCancelConfirm()"
+                    class="h-[42px] px-5 rounded-lg border border-outline-variant text-on-surface-variant font-semibold hover:bg-white transition">
+                Không
+            </button>
+
+            <button type="button"
+                    id="confirmOrderCancelBtn"
+                    class="h-[42px] px-5 rounded-lg bg-error text-white font-semibold hover:opacity-90 active:scale-[0.98] transition">
+                Xác nhận
+            </button>
+        </div>
+
+    </div>
+</div>

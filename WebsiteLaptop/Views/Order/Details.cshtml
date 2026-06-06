@@ -1,0 +1,301 @@
+﻿@model WebsiteLaptop.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+
+    string StatusText(string? status)
+    {
+        return status switch
+        {
+            "Cho xac nhan" => "Chờ xác nhận",
+            "Da duyet" => "Đã duyệt",
+            "Dang xu ly" => "Đang xử lý",
+            "Dang giao hang" => "Đang giao hàng",
+            "Da giao" => "Đã giao",
+            "Da huy" => "Đã hủy",
+            _ => status ?? "Đang cập nhật"
+        };
+    }
+
+    string StatusClass(string? status)
+    {
+        return status switch
+        {
+            "Cho xac nhan" => "bg-yellow-100 text-yellow-700",
+            "Da duyet" => "bg-blue-100 text-blue-700",
+            "Dang xu ly" => "bg-indigo-100 text-indigo-700",
+            "Dang giao hang" => "bg-purple-100 text-purple-700",
+            "Da giao" => "bg-green-100 text-green-700",
+            "Da huy" => "bg-red-100 text-red-700",
+            _ => "bg-gray-100 text-gray-700"
+        };
+    }
+
+    string PaymentText(string? method)
+    {
+        return method == "cod"
+            ? "Thanh toán khi nhận hàng (COD)"
+            : method ?? "Đang cập nhật";
+    }
+
+    string PaymentStatusText(string? status)
+    {
+        return status switch
+        {
+            "unpaid" => "Chưa thanh toán",
+            "paid" => "Đã thanh toán",
+            _ => status ?? "Đang cập nhật"
+        };
+    }
+
+    string GetImage(WebsiteLaptop.Models.OrderItem item)
+    {
+        var imageName = item.Laptop?.Images?.FirstOrDefault(x => x.IsPrimary)?.url
+                        ?? item.Laptop?.Images?.FirstOrDefault()?.url;
+
+        if (string.IsNullOrEmpty(imageName))
+        {
+            return "/images/laptops/no-img.jpg";
+        }
+
+        return imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+    }
+
+    var subtotal = Model.OrderItems.Sum(x => x.UnitPrice * x.Quantity);
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                    Chi tiết đơn hàng
+                </h1>
+
+                <p class="text-on-surface-variant">
+                    Xem thông tin sản phẩm, giao hàng và trạng thái đơn hàng.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <a asp-controller="Order"
+                   asp-action="MyOrders"
+                   class="h-[44px] px-5 border border-primary text-primary rounded-lg font-semibold hover:bg-secondary-container transition-all flex items-center gap-1 no-underline">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                    Quay lại đơn hàng của tôi
+                </a>
+
+                @if (Model.Status == "Cho xac nhan" && Model.PaymentStatus != "paid")
+                {
+                    <form asp-controller="Order"
+                          asp-action="Cancel"
+                          method="post"
+                          class="m-0 order-cancel-form">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="id" value="@Model.OrderId" />
+
+                        <button type="submit"
+                                class="h-[44px] px-5 border border-error text-error rounded-lg font-semibold hover:bg-red-50 transition-all flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[20px]">cancel</span>
+                            Hủy đơn hàng
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="text-sm text-on-surface-variant">Mã đơn hàng</div>
+                    <div class="text-[24px] font-bold text-on-surface">
+                        #DH-@Model.OrderId.ToString("D6")
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-sm text-on-surface-variant">Ngày đặt</div>
+                    <div class="font-semibold text-on-surface">
+                        @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-sm text-on-surface-variant mb-1">Trạng thái</div>
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold @StatusClass(Model.Status)">
+                        @StatusText(Model.Status)
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+
+            <div class="lg:col-span-2 space-y-6">
+
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Sản phẩm trong đơn hàng
+                    </h2>
+
+                    <div class="space-y-4">
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            var image = GetImage(item);
+                            var itemName = item.Laptop?.Name ?? "Sản phẩm không còn tồn tại";
+                            var itemSubtotal = item.UnitPrice * item.Quantity;
+
+                            <div class="flex gap-4 border-b border-outline-variant pb-4 last:border-b-0">
+                                <img src="@image"
+                                     alt="@itemName"
+                                     class="w-24 h-24 object-contain rounded-lg border border-outline-variant bg-white" />
+
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-on-surface text-lg">
+                                        @itemName
+                                    </h3>
+
+                                    <p class="text-sm text-on-surface-variant mt-1">
+                                        Số lượng: @item.Quantity
+                                    </p>
+
+                                    <p class="text-sm text-on-surface-variant">
+                                        Đơn giá: @item.UnitPrice.ToString("N0")đ
+                                    </p>
+                                </div>
+
+                                <div class="text-right font-bold text-primary">
+                                    @itemSubtotal.ToString("N0")đ
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Thông tin nhận hàng
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <div class="text-sm text-on-surface-variant">Người nhận</div>
+                            <div class="font-semibold text-on-surface">@Model.RecipientName</div>
+                        </div>
+
+                        <div>
+                            <div class="text-sm text-on-surface-variant">Số điện thoại</div>
+                            <div class="font-semibold text-on-surface">@Model.RecipientPhone</div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <div class="text-sm text-on-surface-variant">Địa chỉ nhận hàng</div>
+                            <div class="font-semibold text-on-surface">@Model.RecipientAddress</div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <div class="text-sm text-on-surface-variant">Ghi chú</div>
+                            <div class="font-semibold text-on-surface">
+                                @(string.IsNullOrWhiteSpace(Model.Note) ? "Không có ghi chú" : Model.Note)
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="lg:col-span-1">
+                <div class="bg-white border border-outline-variant rounded-xl shadow-sm p-6 sticky top-24">
+
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Tóm tắt thanh toán
+                    </h2>
+
+                    <div class="space-y-3 border-b border-outline-variant pb-5 mb-5">
+                        <div class="flex justify-between">
+                            <span class="text-on-surface-variant">Tạm tính</span>
+                            <span class="font-semibold text-on-surface">@subtotal.ToString("N0")đ</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span class="text-on-surface-variant">Phí vận chuyển</span>
+                            <span class="font-semibold text-primary">
+                                @Model.ShippingFee.ToString("N0")đ
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end mb-6">
+                        <span class="text-lg font-semibold text-on-surface">Tổng cộng</span>
+                        <span class="text-[28px] font-bold text-primary">
+                            @Model.TotalAmount.ToString("N0")đ
+                        </span>
+                    </div>
+
+                    <div class="space-y-4 border-t border-outline-variant pt-5">
+                        <div>
+                            <div class="text-sm text-on-surface-variant">Phương thức thanh toán</div>
+                            <div class="font-semibold text-on-surface">@PaymentText(Model.PaymentMethod)</div>
+                        </div>
+
+                        <div>
+                            <div class="text-sm text-on-surface-variant">Trạng thái thanh toán</div>
+                            <div class="font-semibold text-on-surface">@PaymentStatusText(Model.PaymentStatus)</div>
+                        </div>
+
+                        <div>
+                            <div class="text-sm text-on-surface-variant">Trạng thái đơn hàng</div>
+                            <span class="inline-block mt-1 px-3 py-1 rounded-full text-sm font-semibold @StatusClass(Model.Status)">
+                                @StatusText(Model.Status)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+
+<div id="orderCancelConfirmModal"
+     class="fixed inset-0 z-[10000] bg-black/40 hidden items-center justify-center px-4">
+    <div class="bg-white rounded-xl shadow-[0px_12px_30px_rgba(0,0,0,0.2)] w-full max-w-md overflow-hidden">
+
+        <div class="p-6 border-b border-outline-variant">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full bg-red-100 text-error flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[28px]">
+                        warning
+                    </span>
+                </div>
+
+                <div>
+                    <h3 class="text-[22px] font-semibold text-on-surface mb-1">
+                        Xác nhận hủy đơn hàng
+                    </h3>
+
+                    <p class="text-sm text-on-surface-variant leading-6">
+                        Bạn có chắc chắn muốn hủy đơn hàng này không? Thao tác này sẽ hoàn lại số lượng tồn kho và không thể hoàn tác trực tiếp.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 flex flex-col sm:flex-row justify-end gap-3 bg-surface-container-low">
+            <button type="button"
+                    onclick="closeOrderCancelConfirm()"
+                    class="h-[42px] px-5 rounded-lg border border-outline-variant text-on-surface-variant font-semibold hover:bg-white transition">
+                Không
+            </button>
+
+            <button type="button"
+                    id="confirmOrderCancelBtn"
+                    class="h-[42px] px-5 rounded-lg bg-error text-white font-semibold hover:opacity-90 active:scale-[0.98] transition">
+                Xác nhận
+            </button>
+        </div>
+
+    </div>
+</div>

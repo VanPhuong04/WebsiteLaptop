@@ -1,0 +1,331 @@
+@model IEnumerable<WebsiteLaptop.Models.Laptop>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+
+    var f = (WebsiteLaptop.ViewModels.laptopFilterVM)ViewBag.Filter;
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+    var brands = ViewBag.Brands as List<string> ?? new List<string>();
+    int pages = ViewBag.TotalPages ?? 1;
+    string CategoryText(string? category)
+    {
+        return category?.Trim().ToLower() switch
+        {
+            "gaming" => "Gaming",
+            "graphic" => "Đồ họa",
+            "office" => "Văn phòng",
+            "programming" => "Lập trình",
+            "student" => "Sinh viên",
+            _ => category ?? "Đang cập nhật"
+        };
+    }
+}
+
+<div class="bg-background text-on-surface font-body min-h-screen">
+
+    <div class="max-w-[1320px] mx-auto px-6 py-6 flex gap-6">
+
+
+        <aside class="bg-white w-[240px] sticky top-24 hidden lg:block border border-outline-variant rounded-xl self-start shadow-sm overflow-hidden">
+
+            <div class="px-3.5 py-3 border-b border-outline-variant bg-surface-container-low">
+                <h2 class="text-[22px] leading-tight font-bold text-primary">
+                    Bộ lọc
+                </h2>
+                <p class="text-xs text-on-surface-variant mt-1">
+                    Lọc sản phẩm theo nhu cầu
+                </p>
+            </div>
+
+            <form method="get" class="p-3.5 flex flex-col gap-3">
+                <input type="hidden" name="q" value="@f.Q" />
+                <input type="hidden" name="sort" value="@f.Sort" />
+
+
+                <div>
+                    <label class="block text-sm font-semibold text-on-surface mb-2">
+                        Hãng
+                    </label>
+
+                    <select name="brand"
+                            class="w-full h-9 rounded-lg border-outline-variant text-sm focus:border-primary focus:ring-primary">
+                        <option value="">Tất cả hãng</option>
+                        @foreach (var b in brands)
+                        {
+                            <option value="@b" selected="@(b == f.Brand)">
+                                @b
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-on-surface mb-2">
+                        Loại laptop
+                    </label>
+
+                    <select name="category"
+                            class="w-full h-9 rounded-lg border-outline-variant text-sm focus:border-primary focus:ring-primary">
+                        <option value="">Tất cả các loại</option>
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c" selected="@(c == f.Category)">
+                                @CategoryText(c)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <details class="border border-outline-variant rounded-lg overflow-hidden">
+                    <summary class="cursor-pointer select-none px-3 py-2 bg-surface-container-low text-sm font-semibold text-on-surface">
+                        Cấu hình
+                    </summary>
+
+                    <div class="p-3 space-y-3 bg-white">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-on-surface-variant mb-1">
+                                    RAM
+                                </label>
+
+                                <select name="ram"
+                                        class="w-full h-9 rounded-lg border-outline-variant text-xs focus:border-primary focus:ring-primary">
+                                    <option value="">Tất cả</option>
+                                    <option value="8GB" selected="@(f.Ram == "8GB")">8GB</option>
+                                    <option value="16GB" selected="@(f.Ram == "16GB")">16GB</option>
+                                    <option value="32GB" selected="@(f.Ram == "32GB")">32GB</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-on-surface-variant mb-1">
+                                    Ổ cứng
+                                </label>
+
+                                <select name="storage"
+                                        class="w-full h-9 rounded-lg border-outline-variant text-xs focus:border-primary focus:ring-primary">
+                                    <option value="">Tất cả</option>
+                                    <option value="256GB" selected="@(f.Storage == "256GB")">256GB</option>
+                                    <option value="512GB" selected="@(f.Storage == "512GB")">512GB</option>
+                                    <option value="1TB" selected="@(f.Storage == "1TB")">1TB</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface-variant mb-1">
+                                CPU
+                            </label>
+
+                            <select name="cpu"
+                                    class="w-full h-9 rounded-lg border-outline-variant text-xs focus:border-primary focus:ring-primary">
+                                <option value="">Tất cả CPU</option>
+                                <option value="Intel Core i5" selected="@(f.Cpu == "Intel Core i5")">Intel Core i5</option>
+                                <option value="Intel Core i7" selected="@(f.Cpu == "Intel Core i7")">Intel Core i7</option>
+                                <option value="AMD Ryzen 5" selected="@(f.Cpu == "AMD Ryzen 5")">AMD Ryzen 5</option>
+                                <option value="AMD Ryzen 7" selected="@(f.Cpu == "AMD Ryzen 7")">AMD Ryzen 7</option>
+                                <option value="Apple" selected="@(f.Cpu == "Apple")">Apple Silicon</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface-variant mb-1">
+                                GPU
+                            </label>
+
+                            <select name="gpu"
+                                    class="w-full h-9 rounded-lg border-outline-variant text-xs focus:border-primary focus:ring-primary">
+                                <option value="">Tất cả GPU</option>
+                                <option value="Intel" selected="@(f.Gpu == "Intel")">Intel Graphics</option>
+                                <option value="AMD" selected="@(f.Gpu == "AMD")">AMD Radeon</option>
+                                <option value="NVIDIA" selected="@(f.Gpu == "NVIDIA")">NVIDIA RTX/GTX</option>
+                                <option value="Apple" selected="@(f.Gpu == "Apple")">Apple GPU</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface-variant mb-1">
+                                Pin
+                            </label>
+
+                            <select name="battery"
+                                    class="w-full h-9 rounded-lg border-outline-variant text-xs focus:border-primary focus:ring-primary">
+                                <option value="">Tất cả pin</option>
+                                <option value="50" selected="@(f.Battery == "50")">Khoảng 50Wh</option>
+                                <option value="60" selected="@(f.Battery == "60")">Khoảng 60Wh</option>
+                                <option value="70" selected="@(f.Battery == "70")">Khoảng 70Wh</option>
+                                <option value="80" selected="@(f.Battery == "80")">Từ 80Wh trở lên</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </details>
+
+                @{
+                    Func<decimal, string> formatPriceDot = value =>
+                    value.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)
+                    .Replace(",", ".");
+                }
+                <div>
+                    <label class="block text-sm font-semibold text-on-surface mb-2">
+                        Mức giá
+                    </label>
+
+                    <input type="hidden" id="minPrice" name="minPrice" value="@f.MinPrice" />
+                    <input type="hidden" id="maxPrice" name="maxPrice" value="@f.MaxPrice" />
+
+                    <div id="priceRangeText"
+                         class="mb-2 h-10 px-2 rounded-lg border border-primary/30 bg-primary/5 flex items-center justify-center">
+                        <span id="priceRangeLabel"
+                              class="text-[13px] font-semibold text-primary text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                            @{
+                                if (f.MinPrice.HasValue && f.MaxPrice.HasValue)
+                                {
+                                    <text>@($"{formatPriceDot(f.MinPrice.Value)} - {formatPriceDot(f.MaxPrice.Value)}")</text>
+                                }
+                                else if (f.MaxPrice.HasValue)
+                                {
+                                    <text>@($"0 - {formatPriceDot(f.MaxPrice.Value)}")</text>
+                                }
+                                else if (f.MinPrice.HasValue)
+                                {
+                                    <text>@($"{formatPriceDot(f.MinPrice.Value)} trở lên")</text>
+                                }
+                                else
+                                {
+                                    <text>Tất cả mức giá</text>
+                                }
+                            }
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button"
+                                onclick="selectPriceRange('', '15000000', '0 - 15000000')"
+                                class="price-range-btn h-9 rounded-lg bg-surface-container-low text-sm font-medium text-on-surface-variant hover:bg-primary hover:text-white transition-colors">
+                            Dưới 15tr
+                        </button>
+
+                        <button type="button"
+                                onclick="selectPriceRange('15000000', '25000000', '15000000 - 25000000')"
+                                class="price-range-btn h-9 rounded-lg bg-surface-container-low text-sm font-medium text-on-surface-variant hover:bg-primary hover:text-white transition-colors">
+                            15-25tr
+                        </button>
+
+                        <button type="button"
+                                onclick="selectPriceRange('25000000', '35000000', '25000000 - 35000000')"
+                                class="price-range-btn h-9 rounded-lg bg-surface-container-low text-sm font-medium text-on-surface-variant hover:bg-primary hover:text-white transition-colors">
+                            25-35tr
+                        </button>
+
+                        <button type="button"
+                                onclick="selectPriceRange('35000000', '', '35000000 trở lên')"
+                                class="price-range-btn h-9 rounded-lg bg-surface-container-low text-sm font-medium text-on-surface-variant hover:bg-primary hover:text-white transition-colors">
+                            Trên 35tr
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-1 space-y-2">
+                    <button type="submit"
+                            class="w-full h-10 bg-primary text-white rounded-lg text-sm font-semibold hover:opacity-90 active:scale-[0.98] transition-all">
+                        Áp dụng bộ lọc
+                    </button>
+
+                    <a asp-controller="Laptop"
+                       asp-action="Index"
+                       class="w-full h-9 flex items-center justify-center rounded-lg text-sm text-on-surface-variant hover:text-primary hover:bg-surface-container-low no-underline transition">
+                        Xóa bộ lọc
+                    </a>
+                </div>
+            </form>
+        </aside>
+
+        <main class="flex-1 flex flex-col gap-6">
+
+
+
+            <div class="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant shadow-sm flex justify-between items-center">
+                <h1 class="text-[24px] font-semibold text-on-surface">
+                    Danh sách Laptop
+                </h1>
+
+                <form method="get" class="flex items-center gap-3">
+                    <input type="hidden" name="q" value="@f.Q" />
+                    <input type="hidden" name="brand" value="@f.Brand" />
+                    <input type="hidden" name="category" value="@f.Category" />
+                    <input type="hidden" name="ram" value="@f.Ram" />
+                    <input type="hidden" name="cpu" value="@f.Cpu" />
+                    <input type="hidden" name="gpu" value="@f.Gpu" />
+                    <input type="hidden" name="storage" value="@f.Storage" />
+                    <input type="hidden" name="battery" value="@f.Battery" />
+                    <input type="hidden" name="minPrice" value="@f.MinPrice" />
+                    <input type="hidden" name="maxPrice" value="@f.MaxPrice" />
+
+                    <span class="text-sm text-on-surface-variant">Sắp xếp:</span>
+
+                    <select name="sort"
+                            onchange="this.form.submit()"
+                            class="rounded-lg border-outline-variant text-sm focus:border-primary focus:ring-primary bg-white">
+                        <option value="newest" selected="@(f.Sort == "newest")">Mới nhất</option>
+                        <option value="price_asc" selected="@(f.Sort == "price_asc")">Giá thấp đến cao</option>
+                        <option value="price_desc" selected="@(f.Sort == "price_desc")">Giá cao đến thấp</option>
+                        <option value="name" selected="@(f.Sort == "name")">Tên A-Z</option>
+                    </select>
+                </form>
+            </div>
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="bg-white border border-outline-variant rounded-lg p-10 text-center">
+                    <h3 class="text-xl font-semibold mb-2">Không tìm thấy sản phẩm</h3>
+                    <p class="text-on-surface-variant">
+                        Không có laptop nào phù hợp với bộ lọc hiện tại.
+                    </p>
+                </div>
+            }
+            else
+            {
+                @await Html.PartialAsync("_ProductGrid", Model)
+            }
+
+            @if (pages > 1)
+            {
+                <div class="flex justify-center items-center gap-1 mt-16 mb-6">
+                    @for (int i = 1; i <= pages; i++)
+                    {
+                        <a class="w-10 h-10 flex items-center justify-center rounded border border-outline-variant text-sm font-medium @(i == f.Page ? "bg-primary text-white" : "bg-white text-on-surface hover:bg-surface-container-high")"
+                           href="?q=@f.Q&brand=@f.Brand&category=@f.Category&ram=@f.Ram&cpu=@f.Cpu&gpu=@f.Gpu&storage=@f.Storage&battery=@f.Battery&minPrice=@f.MinPrice&maxPrice=@f.MaxPrice&sort=@f.Sort&page=@i">
+                            @i
+                        </a>
+                    }
+                </div>
+            }
+        </main>
+    </div>
+</div>
+@await Html.PartialAsync("_ComparePopup", ViewBag.CompareItems as List<WebsiteLaptop.Models.Laptop> ?? new List<WebsiteLaptop.Models.Laptop>())
+@section Scripts {
+    <script>
+        function selectPriceRange(min, max, label) {
+            const minInput = document.getElementById("minPrice");
+            const maxInput = document.getElementById("maxPrice");
+            const text = document.getElementById("priceRangeText");
+
+            if (minInput) {
+                minInput.value = min;
+            }
+
+            if (maxInput) {
+                maxInput.value = max;
+            }
+
+            if (text) {
+                text.textContent = label;
+            }
+        }
+    </script>
+
+        
+}

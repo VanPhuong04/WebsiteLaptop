@@ -1,0 +1,337 @@
+@using WebsiteLaptop.Models
+
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    var featured = ViewBag.Featured as List<Laptop> ?? new List<Laptop>();
+    var newest = ViewBag.Newest as List<Laptop> ?? new List<Laptop>();
+}
+
+<div class="bg-background text-on-surface overflow-x-hidden">
+
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#eef5ff] via-white to-[#f7f9fc]">
+        <div class="absolute -top-32 -right-24 w-[420px] h-[420px] bg-primary/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 -left-24 w-[360px] h-[360px] bg-secondary-container/60 rounded-full blur-3xl"></div>
+
+        <div class="max-w-[1320px] mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-14 items-center relative z-10">
+
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-outline-variant shadow-sm text-sm font-semibold text-primary">
+                    <span class="material-symbols-outlined text-[20px]">verified</span>
+                    Laptop chính hãng - Tư vấn theo nhu cầu
+                </div>
+
+                <div>
+                    <h1 class="text-[44px] md:text-[56px] leading-tight font-bold text-on-surface max-w-2xl">
+                        Tìm laptop phù hợp với
+                        <span class="text-primary">nhu cầu của bạn</span>
+                    </h1>
+
+                    <p class="text-lg md:text-xl leading-relaxed text-on-surface-variant max-w-xl mt-5">
+                        Khám phá laptop học tập, văn phòng, gaming, đồ họa và nhận gợi ý nhanh từ Chatbot AI dựa trên ngân sách, hãng và mục đích sử dụng.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-4">
+                    <a asp-controller="Laptop"
+                       asp-action="Index"
+                       class="h-[52px] px-8 rounded-xl bg-primary text-white font-bold inline-flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all shadow-md no-underline">
+                        Xem sản phẩm
+                        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                    </a>
+
+                    <button type="button"
+                            onclick="toggleAiChat()"
+                            class="h-[52px] px-8 rounded-xl bg-white border border-outline-variant text-primary font-bold inline-flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-[0.98] transition-all shadow-sm">
+                        <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+                        Tư vấn bằng AI
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4 max-w-xl pt-2">
+                    <div class="bg-white border border-outline-variant rounded-xl p-4 shadow-sm">
+                        <div class="text-2xl font-bold text-primary">20+</div>
+                        <div class="text-sm text-on-surface-variant mt-1">Mẫu laptop</div>
+                    </div>
+
+                    <div class="bg-white border border-outline-variant rounded-xl p-4 shadow-sm">
+                        <div class="text-2xl font-bold text-primary">4</div>
+                        <div class="text-sm text-on-surface-variant mt-1">Nhóm nhu cầu</div>
+                    </div>
+
+                    <div class="bg-white border border-outline-variant rounded-xl p-4 shadow-sm">
+                        <div class="text-2xl font-bold text-primary">AI</div>
+                        <div class="text-sm text-on-surface-variant mt-1">Gợi ý nhanh</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="absolute inset-0 bg-primary/10 rounded-[32px] rotate-3"></div>
+
+                <div class="relative bg-white border border-outline-variant rounded-[32px] p-8 shadow-[0px_20px_50px_rgba(0,0,0,0.10)]">
+                    <img src="/images/laptops/laptop_banner.jpeg"
+                         alt="Laptop"
+                         class="w-full max-h-[420px] object-contain rounded-2xl bg-surface-container" />
+
+                    <div class="absolute left-6 bottom-6 bg-white/95 border border-outline-variant rounded-2xl px-5 py-4 shadow-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center">
+                                <span class="material-symbols-outlined">support_agent</span>
+                            </div>
+
+                            <div>
+                                <div class="text-sm text-on-surface-variant">Gợi ý nhanh</div>
+                                <div class="font-bold text-on-surface">Theo nhu cầu & ngân sách</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="max-w-[1320px] mx-auto px-6 -mt-8 relative z-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white border border-outline-variant rounded-2xl p-6 shadow-[0px_8px_24px_rgba(0,0,0,0.06)] flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-on-surface text-lg">Mua hàng dễ dàng</h3>
+                    <p class="text-sm text-on-surface-variant mt-1">Thêm giỏ hàng, so sánh và đặt hàng nhanh chóng.</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-2xl p-6 shadow-[0px_8px_24px_rgba(0,0,0,0.06)] flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined">compare_arrows</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-on-surface text-lg">So sánh tiện lợi</h3>
+                    <p class="text-sm text-on-surface-variant mt-1">Chọn tối đa 3 laptop để so sánh thông số.</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-2xl p-6 shadow-[0px_8px_24px_rgba(0,0,0,0.06)] flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined">smart_toy</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-on-surface text-lg">Chatbot AI hỗ trợ</h3>
+                    <p class="text-sm text-on-surface-variant mt-1">Tư vấn laptop theo ngân sách và mục đích sử dụng.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="max-w-[1320px] mx-auto px-6 py-20">
+        <div class="text-center mb-12">
+            <h2 class="text-[34px] font-bold text-on-surface">
+                Chọn laptop theo nhu cầu
+            </h2>
+            <p class="text-on-surface-variant mt-2">
+                Tìm nhanh nhóm sản phẩm phù hợp với công việc, học tập hoặc giải trí.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               asp-route-category="office"
+               class="bg-white p-7 rounded-2xl border border-outline-variant hover:shadow-xl hover:-translate-y-1 transition-all group no-underline text-on-surface">
+                <div class="bg-secondary-container w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-[30px]">business_center</span>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Laptop văn phòng</h3>
+                <p class="text-on-surface-variant text-sm leading-6">
+                    Thiết kế mỏng nhẹ, pin bền bỉ cho công việc hằng ngày.
+                </p>
+            </a>
+
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               asp-route-category="gaming"
+               class="bg-white p-7 rounded-2xl border border-outline-variant hover:shadow-xl hover:-translate-y-1 transition-all group no-underline text-on-surface">
+                <div class="bg-secondary-container w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-[30px]">sports_esports</span>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Laptop gaming</h3>
+                <p class="text-on-surface-variant text-sm leading-6">
+                    Hiệu năng mạnh, card đồ họa rời, phù hợp chơi game và giải trí.
+                </p>
+            </a>
+
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               asp-route-category="student"
+               class="bg-white p-7 rounded-2xl border border-outline-variant hover:shadow-xl hover:-translate-y-1 transition-all group no-underline text-on-surface">
+                <div class="bg-secondary-container w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-[30px]">school</span>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Laptop sinh viên</h3>
+                <p class="text-on-surface-variant text-sm leading-6">
+                    Giá hợp lý, đáp ứng tốt nhu cầu học tập và làm đồ án.
+                </p>
+            </a>
+
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               asp-route-category="graphic"
+               class="bg-white p-7 rounded-2xl border border-outline-variant hover:shadow-xl hover:-translate-y-1 transition-all group no-underline text-on-surface">
+                <div class="bg-secondary-container w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-[30px]">edit_square</span>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Laptop đồ họa</h3>
+                <p class="text-on-surface-variant text-sm leading-6">
+                    Màn hình đẹp, cấu hình mạnh, phù hợp thiết kế và sáng tạo nội dung.
+                </p>
+            </a>
+        </div>
+    </section>
+
+
+    <section class="relative overflow-hidden border-y border-[#dbe7ff] bg-gradient-to-br from-[#edf4ff] via-[#f8fbff] to-[#f4f7ff]">
+        <div class="absolute -top-28 -left-24 w-[360px] h-[360px] bg-primary/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 -right-24 w-[420px] h-[420px] bg-blue-200/35 rounded-full blur-3xl"></div>
+
+        <div class="max-w-[1320px] mx-auto px-6 py-20 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between md:items-end gap-5 mb-12">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-primary font-semibold mb-3">
+                        <span class="material-symbols-outlined text-[20px]">star</span>
+                        Đề xuất nổi bật
+                    </div>
+
+                    <h2 class="text-[34px] leading-tight font-bold text-on-surface">
+                        Sản phẩm nổi bật
+                    </h2>
+
+                    <p class="text-on-surface-variant mt-2">
+                        Những mẫu laptop đang được quan tâm và có tồn kho tốt trong hệ thống.
+                    </p>
+                </div>
+
+                <a asp-controller="Laptop"
+                   asp-action="Index"
+                   class="text-primary font-bold flex items-center gap-1 no-underline group">
+                    <span class="group-hover:underline">
+                        Xem tất cả
+                    </span>
+
+                    <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">
+                        arrow_forward
+                    </span>
+                </a>
+            </div>
+
+            @if (featured.Any())
+            {
+                @await Html.PartialAsync("_HomeProductGrid", featured.Take(4))
+            }
+            else
+            {
+                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-10 text-center">
+                    <p class="text-on-surface-variant">Chưa có sản phẩm nổi bật.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+
+    <section class="max-w-[1320px] mx-auto px-6 py-20">
+        <div class="relative overflow-hidden rounded-[28px] bg-primary text-white p-8 md:p-12 shadow-[0px_16px_40px_rgba(0,63,135,0.25)]">
+            <div class="absolute -right-20 -top-20 w-[320px] h-[320px] bg-white/10 rounded-full blur-2xl"></div>
+            <div class="absolute -left-20 -bottom-20 w-[260px] h-[260px] bg-white/10 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-sm font-semibold mb-5">
+                        <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+                        AI tư vấn laptop
+                    </div>
+
+                    <h2 class="text-[34px] md:text-[42px] leading-tight font-bold">
+                        Chưa biết chọn laptop nào?
+                    </h2>
+
+                    <p class="text-white/85 text-lg leading-8 mt-4 max-w-xl">
+                        Hãy nhập nhu cầu như “laptop học lập trình 20 triệu” hoặc “gaming 25 triệu ưu tiên GPU”, chatbot sẽ phân tích và gợi ý sản phẩm phù hợp.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 text-on-surface shadow-xl">
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center">
+                            <span class="material-symbols-outlined">smart_toy</span>
+                        </div>
+
+                        <div class="bg-surface-container-low rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-on-surface-variant leading-6">
+                            Xin chào! Bạn cần laptop để học tập, văn phòng, gaming hay đồ họa?
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end mb-4">
+                        <div class="bg-primary text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm leading-6 max-w-[80%]">
+                            Tôi cần laptop Dell khoảng 20 triệu để học lập trình
+                        </div>
+                    </div>
+
+                    <button type="button"
+                            onclick="toggleAiChat()"
+                            class="w-full h-[46px] rounded-xl bg-primary text-white font-bold hover:opacity-90 transition">
+                        Dùng chatbot ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="max-w-[1320px] mx-auto px-6 pb-20">
+        <div class="flex flex-col md:flex-row justify-between md:items-end gap-5 mb-12">
+            <div>
+                <div class="inline-flex items-center gap-2 text-primary font-semibold mb-3">
+                    <span class="material-symbols-outlined text-[20px]">new_releases</span>
+                    Mới cập nhật
+                </div>
+
+                <h2 class="text-[34px] leading-tight font-bold text-on-surface">
+                    Sản phẩm mới nhất
+                </h2>
+
+                <p class="text-on-surface-variant mt-2">
+                    Các mẫu laptop vừa được cập nhật tại hệ thống.
+                </p>
+            </div>
+
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               class="text-primary font-bold flex items-center gap-1 no-underline group">
+                <span class="group-hover:underline">
+                    Xem tất cả
+                </span>
+
+                <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">
+                    arrow_forward
+                </span>
+            </a>
+        </div>
+
+        @if (newest.Any())
+        {
+            @await Html.PartialAsync("_HomeProductGrid", newest.Take(4))
+        }
+        else
+        {
+            <div class="bg-white border border-outline-variant rounded-xl p-10 text-center">
+                <p class="text-on-surface-variant">Chưa có sản phẩm mới.</p>
+            </div>
+        }
+    </section>
+</div>
+
+@await Html.PartialAsync("_ComparePopup", ViewBag.CompareItems as List<WebsiteLaptop.Models.Laptop> ?? new List<WebsiteLaptop.Models.Laptop>())

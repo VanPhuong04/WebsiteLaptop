@@ -1,0 +1,116 @@
+﻿@model IEnumerable<WebsiteLaptop.Models.Laptop>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @foreach (var laptop in Model)
+    {
+        var imageName = laptop.Images?.FirstOrDefault(i => i.IsPrimary)?.url
+        ?? laptop.Images?.FirstOrDefault()?.url;
+
+        var image = string.IsNullOrEmpty(imageName)
+        ? "/images/laptops/no_img.jpg"
+        : imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+
+        <div class="bg-white border border-outline-variant rounded-xl overflow-hidden hover:shadow-lg transition-all group flex flex-col h-full">
+            <a asp-controller="Laptop"
+               asp-id="@laptop.LaptopId"
+               class="relative h-[260px] flex items-center justify-center bg-white border-b border-outline-variant no-underline overflow-hidden p-8">
+                <img src="@image"
+                     alt="@laptop.Name"
+                     class="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                     onerror="this.src='/images/laptops/no_img.jpg'" />
+            </a>
+
+            <div class="p-6 space-y-3 flex flex-col flex-1">
+                <div>
+                    <p class="text-on-surface-variant text-sm mb-1">
+                        @(laptop.BrandInfo?.Name ?? "Đang cập nhật")
+                    </p>
+
+                    <a asp-controller="Laptop"
+                       asp-action="Details"
+                       asp-route-id="@laptop.LaptopId"
+                       class="text-on-surface no-underline hover:text-primary">
+                        <h4 class="text-base font-bold line-clamp-2 min-h-[48px]">
+                            @laptop.Name
+                        </h4>
+                    </a>
+                </div>
+
+                <div class="bg-surface-container-low p-3 rounded-lg space-y-1 text-sm mt-auto">
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[16px] mt-0.5">memory</span>
+                        <span class="text-on-surface-variant">
+                            @(string.IsNullOrEmpty(laptop.Cpu) ? "CPU: Đang cập nhật" : $"CPU: {laptop.Cpu}")
+                        </span>
+                    </div>
+
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[16px] mt-0.5">developer_board</span>
+                        <span class="text-on-surface-variant">
+                            @(string.IsNullOrEmpty(laptop.Ram) ? "RAM: Đang cập nhật" : $"RAM: {laptop.Ram}")
+                        </span>
+                    </div>
+
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[16px] mt-0.5">videogame_asset</span>
+                        <span class="text-on-surface-variant">
+                            @(string.IsNullOrEmpty(laptop.Gpu) ? "GPU: Đang cập nhật" : $"GPU: {laptop.Gpu}")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="text-primary font-semibold text-2xl">
+                    @laptop.Price.ToString("N0")đ
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <form asp-controller="Cart"
+                          asp-action="Add"
+                          method="post"
+                          class="cart-add-form flex-1">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+                        <input type="hidden" name="qty" value="1" />
+
+                        <button type="submit"
+                                class="w-full bg-primary text-white h-[40px] rounded-lg font-semibold flex items-center justify-center gap-1 hover:opacity-90 active:scale-95 transition-all">
+                            <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                            Thêm
+                        </button>
+                    </form>
+
+                    <form asp-controller="Wishlist"
+                          asp-action="Add"
+                          method="post"
+                          class="wishlist-add-form">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                        <button type="submit"
+                                class="w-[40px] h-[40px] border border-outline-variant rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:border-error transition-colors"
+                                title="Yêu thích">
+                            <span class="material-symbols-outlined">favorite</span>
+                        </button>
+                    </form>
+
+                    <form asp-controller="Compare"
+                          asp-action="Add"
+                          method="post"
+                          class="compare-form">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                        <button type="submit"
+                                class="w-[40px] h-[40px] border border-outline-variant rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary transition-colors"
+                                title="So sánh">
+                            <span class="material-symbols-outlined">compare_arrows</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,287 @@
+﻿@model WebsiteLaptop.ViewModels.AdminLaptopVM
+
+@{
+    ViewData["Title"] = "Thêm laptop";
+    var brands = ViewBag.Brands as List<WebsiteLaptop.Models.Brand>
+             ?? new List<WebsiteLaptop.Models.Brand>();
+
+    var categories = ViewBag.Categories as List<WebsiteLaptop.Models.Category>
+                     ?? new List<WebsiteLaptop.Models.Category>();
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                    Thêm laptop
+                </h1>
+
+                <p class="text-lg text-on-surface-variant">
+                    Nhập thông tin laptop để hiển thị trên website.
+                </p>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="Laptops"
+               class="h-[44px] px-5 border border-primary text-primary rounded-lg font-semibold hover:bg-secondary-container transition-all flex items-center gap-1 no-underline">
+                <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                Quay lại
+            </a>
+        </div>
+
+        <form asp-controller="Admin"
+              asp-action="CreateLaptop"
+              method="post"
+              enctype="multipart/form-data"
+              class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="lg:col-span-3 text-error text-sm"></div>
+
+            <div class="lg:col-span-2 space-y-6">
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Thông tin cơ bản
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div class="space-y-2 md:col-span-2">
+                            <label asp-for="Name" class="text-sm font-semibold text-on-surface-variant">
+                                Tên laptop
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="w-full h-[48px] px-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                                   placeholder="VD: Dell XPS 15 9530" />
+
+                            <span asp-validation-for="Name" class="text-error text-sm"></span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="BrandId" class="text-sm font-semibold text-on-surface-variant">
+                                Hãng
+                            </label>
+
+                            <select asp-for="BrandId"
+                                    class="w-full h-[48px] px-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                                <option value="">Chọn hãng</option>
+                                @foreach (var brand in brands)
+                                {
+                                    <option value="@brand.BrandId">@brand.Name</option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="BrandId" class="text-error text-sm"></span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="CategoryId" class="text-sm font-semibold text-on-surface-variant">
+                                Danh mục
+                            </label>
+
+                            <select asp-for="CategoryId"
+                                    class="w-full h-[48px] px-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+                                <option value="">Chọn danh mục</option>
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.CategoryId">@category.Name</option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="CategoryId" class="text-error text-sm"></span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Price" class="text-sm font-semibold text-on-surface-variant">
+                                Giá bán
+                            </label>
+
+                            <input asp-for="Price"
+                                   type="number"
+                                   min="0"
+                                   step="1000"
+                                   class="w-full h-[48px] px-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                                   placeholder="VD: 45990000" />
+
+                            <span asp-validation-for="Price" class="text-error text-sm"></span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Weight" class="text-sm font-semibold text-on-surface-variant">
+                                Trọng lượng
+                            </label>
+
+                            <input asp-for="Weight"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   class="w-full h-[48px] px-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                                   placeholder="VD: 1.85" />
+                        </div>
+
+                        <div class="space-y-2 md:col-span-2">
+                            <label asp-for="Description" class="text-sm font-semibold text-on-surface-variant">
+                                Mô tả sản phẩm
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      rows="5"
+                                      class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none"
+                                      placeholder="Nhập mô tả ngắn về laptop..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Thông số kỹ thuật
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="space-y-2">
+                            <label asp-for="Cpu" class="text-sm font-semibold text-on-surface-variant">CPU</label>
+                            <input asp-for="Cpu" class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="VD: Intel Core i7-13700H" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Ram" class="text-sm font-semibold text-on-surface-variant">RAM</label>
+                            <input asp-for="Ram" class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="VD: 16GB DDR5" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Storage" class="text-sm font-semibold text-on-surface-variant">Ổ cứng</label>
+                            <input asp-for="Storage" class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="VD: 512GB SSD" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Gpu" class="text-sm font-semibold text-on-surface-variant">GPU</label>
+                            <input asp-for="Gpu" class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="VD: NVIDIA RTX 4050" />
+                        </div>
+
+                        <div class="space-y-2 md:col-span-2">
+                            <label asp-for="Screen" class="text-sm font-semibold text-on-surface-variant">Màn hình</label>
+                            <input asp-for="Screen" class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="VD: 15.6 inch OLED 3.5K" />
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="Battery" class="text-sm font-semibold text-on-surface-variant">
+                                Pin
+                            </label>
+
+                            <input asp-for="Battery"
+                                   class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                                   placeholder="VD: 70Wh" />
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="lg:col-span-1 space-y-6">
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Ảnh sản phẩm
+                    </h2>
+
+                    <div class="aspect-video border border-outline-variant rounded-xl bg-surface-container-low flex items-center justify-center mb-5 overflow-hidden">
+                        <img id="imagePreview"
+                             src="/images/laptops/no_img.jpg"
+                             alt="Ảnh laptop"
+                             class="w-full h-full object-contain" />
+                    </div>
+
+                    <label asp-for="PrimaryImageFile" class="text-sm font-semibold text-on-surface-variant">
+                        Chọn ảnh chính
+                    </label>
+
+                    <input asp-for="PrimaryImageFile"
+                           id="imageFileInput"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp,image/*"
+                           class="w-full mt-2 px-4 py-3 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-white" />
+
+                    <span asp-validation-for="PrimaryImageFile" class="text-error text-sm"></span>
+
+                    <p class="text-xs text-on-surface-variant mt-2">
+                        Hỗ trợ ảnh .jpg, .jpeg, .png, .webp. Tối đa 5MB.
+                        File sẽ được lưu vào <b>wwwroot/images/laptops</b>.
+                    </p>
+                </section>
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <h2 class="text-[24px] font-semibold text-on-surface mb-6">
+                        Trạng thái & kho
+                    </h2>
+
+                    <div class="space-y-5">
+                        <div class="space-y-2">
+                            <label asp-for="Stock" class="text-sm font-semibold text-on-surface-variant">
+                                Số lượng tồn kho
+                            </label>
+
+                            <input asp-for="Stock"
+                                   type="number"
+                                   min="0"
+                                   class="w-full h-[48px] px-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none" />
+
+                            <span asp-validation-for="Stock" class="text-error text-sm"></span>
+                        </div>
+
+                        <div>
+                            <div class="text-sm font-semibold text-on-surface-variant mb-3">
+                                Trạng thái bán
+                            </div>
+
+                            <label class="flex items-center gap-3 p-4 border border-primary bg-blue-50 rounded-xl cursor-pointer mb-3">
+                                <input asp-for="IsSelling" type="radio" value="true" class="text-primary focus:ring-primary" />
+                                <span class="font-semibold text-on-surface">Đang bán</span>
+                            </label>
+
+                            <label class="flex items-center gap-3 p-4 border border-outline-variant rounded-xl cursor-pointer">
+                                <input asp-for="IsSelling" type="radio" value="false" class="text-primary focus:ring-primary" />
+                                <span class="font-semibold text-on-surface">Ngừng bán</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6">
+                    <button type="submit"
+                            class="w-full h-[50px] bg-primary text-white rounded-lg font-semibold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">save</span>
+                        Lưu laptop
+                    </button>
+
+                    <a asp-controller="Admin"
+                       asp-action="Laptops"
+                       class="w-full h-[46px] mt-3 border border-outline-variant text-on-surface-variant rounded-lg font-semibold hover:text-primary hover:border-primary transition-all flex items-center justify-center no-underline">
+                        Hủy
+                    </a>
+                </section>
+            </aside>
+        </form>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const input = document.getElementById("imageFileInput");
+        const preview = document.getElementById("imagePreview");
+
+        input?.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+
+            if (!file) {
+                preview.src = "/images/laptops/no_img.jpg";
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+        });
+    </script>
+}

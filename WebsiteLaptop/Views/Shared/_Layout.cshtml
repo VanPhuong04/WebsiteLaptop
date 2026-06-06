@@ -1,0 +1,522 @@
+@using System.Security.Claims
+@inject WebsiteLaptop.Data.AppDbContext Db
+
+@{
+    Layout = null;
+
+    const string LayoutCartCookieKey = "LaptopCart";
+
+    bool isAdmin = User.Identity != null
+                   && User.Identity.IsAuthenticated
+                   && User.IsInRole("admin");
+
+    bool isUser = User.Identity != null
+                  && User.Identity.IsAuthenticated
+                  && User.IsInRole("user");
+
+    int? currentUserId = null;
+    var userIdRaw = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (int.TryParse(userIdRaw, out int parsedUserId))
+    {
+        currentUserId = parsedUserId;
+    }
+
+    int cartCount = 0;
+    int wishlistCount = 0;
+
+    if (isUser && currentUserId.HasValue)
+    {
+        cartCount = Db.Carts
+            .Where(c => c.UserId == currentUserId.Value)
+            .SelectMany(c => c.CartItems)
+            .Sum(ci => (int?)ci.Quantity) ?? 0;
+
+        wishlistCount = Db.Wishlists
+            .Count(w => w.UserId == currentUserId.Value);
+    }
+
+    else if (!isAdmin)
+    {
+        var cartRaw = Context.Request.Cookies[LayoutCartCookieKey];
+
+        if (!string.IsNullOrWhiteSpace(cartRaw))
+        {
+            var pairs = cartRaw.Split('|', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var pair in pairs)
+            {
+                var parts = pair.Split(':', StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length == 2 &&
+                    int.TryParse(parts[1], out int qty) &&
+                    qty > 0)
+                {
+                    cartCount += qty;
+                }
+            }
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LaptopShop</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#003f87",
+                        "primary-container": "#0056b3",
+                        "on-primary": "#ffffff",
+                        background: "#f8f9fa",
+                        surface: "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container": "#edeeef",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-container-highest": "#e1e3e4",
+                        "secondary-container": "#dae4ee",
+                        "on-secondary-container": "#5c666e",
+                        "on-surface": "#191c1d",
+                        "on-surface-variant": "#424752",
+                        outline: "#727784",
+                        "outline-variant": "#c2c6d4",
+                        error: "#ba1a1a",
+                        "on-error": "#ffffff"
+                    },
+                    spacing: {
+                        xs: "4px",
+                        sm: "12px",
+                        md: "24px",
+                        lg: "48px",
+                        xl: "80px",
+                        "container-max": "1320px",
+                        gutter: "24px"
+                    },
+                    fontFamily: {
+                        body: ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+    <header class="bg-white sticky top-0 z-50 shadow-sm border-b border-outline-variant">
+        <nav class="flex justify-between items-center w-full px-6 py-3 max-w-[1320px] mx-auto">
+
+            <div class="flex items-center gap-6">
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("admin"))
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Orders"
+                       class="flex items-center gap-2 no-underline">
+                        <img src="~/images/logo.png"
+                             asp-append-version="true"
+                             alt="LaptopShop"
+                             class="h-10 w-auto object-contain" />
+                    </a>
+
+                    <div class="hidden md:flex gap-6">
+                        <a asp-controller="Admin"
+                           asp-action="Orders"
+                           class="text-on-surface-variant hover:text-primary transition-colors no-underline">
+                            Quản lý đơn hàng
+                        </a>
+
+                        <a asp-controller="Admin"
+                           asp-action="Laptops"
+                           class="text-on-surface-variant hover:text-primary transition-colors no-underline">
+                            Quản lý laptop
+                        </a>
+
+                        <a asp-controller="Admin"
+                           asp-action="Revenue"
+                           class="text-on-surface-variant hover:text-primary transition-colors no-underline">
+                            Thống kê doanh thu
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="flex items-center no-underline">
+                        <img src="~/images/logo.png"
+                             asp-append-version="true"
+                             alt="LaptopShop"
+                             class="h-10 w-auto object-contain" />
+                    </a>
+
+                    <div class="hidden md:flex gap-6">
+                        <a asp-controller="Home"
+                           asp-action="Index"
+                           class="text-on-surface-variant hover:text-primary transition-colors no-underline">
+                            Trang chủ
+                        </a>
+
+                        <a asp-controller="Laptop"
+                           asp-action="Index"
+                           class="text-on-surface-variant hover:text-primary transition-colors no-underline">
+                            Sản phẩm
+                        </a>
+                    </div>
+                }
+            </div>
+
+            @if (!(User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("admin")))
+            {
+                <form asp-controller="Laptop"
+                      asp-action="Index"
+                      method="get"
+                      class="relative hidden md:block">
+
+                    <input name="q"
+                           value="@Context.Request.Query["q"]"
+                           class="bg-surface-container-low border border-outline-variant rounded-full px-6 py-2 w-72 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                           placeholder="Tìm kiếm laptop..."
+                           type="text" />
+
+                    <input type="hidden" name="brand" value="@Context.Request.Query["brand"]" />
+                    <input type="hidden" name="category" value="@Context.Request.Query["category"]" />
+                    <input type="hidden" name="ram" value="@Context.Request.Query["ram"]" />
+                    <input type="hidden" name="cpu" value="@Context.Request.Query["cpu"]" />
+                    <input type="hidden" name="gpu" value="@Context.Request.Query["gpu"]" />
+                    <input type="hidden" name="storage" value="@Context.Request.Query["storage"]" />
+                    <input type="hidden" name="battery" value="@Context.Request.Query["battery"]" />
+                    <input type="hidden" name="minPrice" value="@Context.Request.Query["minPrice"]" />
+                    <input type="hidden" name="maxPrice" value="@Context.Request.Query["maxPrice"]" />
+                    <input type="hidden" name="sort" value="@Context.Request.Query["sort"]" />
+
+                    <button type="submit"
+                            class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary">
+                        search
+                    </button>
+                </form>
+            }
+
+
+            <div class="flex items-center gap-3">
+
+                @if (!isAdmin)
+                {
+                    <a asp-controller="Cart"
+                       asp-action="Index"
+                       class="relative w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors no-underline"
+                       title="Giỏ hàng">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+
+                        <span id="cartCountBadge"
+                              class="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center leading-none @(cartCount > 0 ? "" : "hidden")">
+                            @cartCount
+                        </span>
+                    </a>
+                }
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    @if (isUser)
+                    {
+                        <a asp-controller="Wishlist"
+                           asp-action="Index"
+                           class="relative w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors no-underline"
+                           title="Danh sách yêu thích">
+                            <span class="material-symbols-outlined">favorite</span>
+
+                            <span id="wishlistCountBadge"
+                                  class="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center leading-none @(wishlistCount > 0 ? "" : "hidden")">
+                                @wishlistCount
+                            </span>
+                        </a>
+
+                        <a asp-controller="Order"
+                           asp-action="MyOrders"
+                           class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors no-underline"
+                           title="Đơn hàng của tôi">
+                            <span class="material-symbols-outlined">receipt_long</span>
+                        </a>
+
+                        <a asp-controller="Account"
+                           asp-action="Profile"
+                           class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors no-underline"
+                           title="Thông tin cá nhân">
+                            <span class="material-symbols-outlined">person</span>
+                        </a>
+                    }
+
+                    <div class="hidden lg:block text-sm text-on-surface-variant">
+                        Xin chào,
+                        <span class="font-semibold text-on-surface">
+                            @User.Identity.Name
+                        </span>
+                    </div>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="m-0">
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="inline-flex items-center gap-1 px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:text-error hover:border-error transition">
+                            <span class="material-symbols-outlined text-[20px]">logout</span>
+                            <span class="hidden sm:inline">Đăng xuất</span>
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition no-underline">
+                        Đăng nhập
+                    </a>
+
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="px-4 py-2 rounded-lg bg-primary text-white font-medium hover:opacity-90 transition no-underline">
+                        Đăng ký
+                    </a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mt-2 mb-4">
+        @if (TempData["msg"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["msg"]
+                <button class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <div id="toast-container"
+             class="fixed top-24 right-6 z-[9999] flex flex-col gap-3 w-[360px] max-w-[calc(100%-32px)]">
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="bg-[#0f172a] text-white mt-16">
+        <div class="max-w-[1320px] mx-auto px-6 py-12">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <div>
+                    <img src="~/images/logo.png"
+                         asp-append-version="true"
+                         alt="LaptopShop"
+                         class="h-20 w-auto object-contain mb-4" />
+
+                    <p class="text-slate-300 text-sm leading-7 mb-5">
+                        Website bán laptop chính hãng, hỗ trợ tư vấn chọn laptop theo nhu cầu học tập,
+                        văn phòng, gaming và đồ họa.
+                    </p>
+
+                    <div class="space-y-2 text-sm text-slate-300">
+                        <p>Hotline: 0123456789</p>
+                        <p>Email: vanphuong060804@gmail.com</p>
+                        <p>Địa chỉ: Huế, Việt Nam</p>
+                    </div>
+                </div>
+
+                
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">
+                        Danh mục laptop
+                    </h4>
+
+                    <ul class="space-y-3 text-sm">
+                        <li>
+                            <a asp-controller="Laptop"
+                               asp-action="Index"
+                               asp-route-category="office"
+                               class="text-slate-300 hover:text-white no-underline">
+                                Laptop văn phòng
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Laptop"
+                               asp-action="Index"
+                               asp-route-category="gaming"
+                               class="text-slate-300 hover:text-white no-underline">
+                                Laptop gaming
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Laptop"
+                               asp-action="Index"
+                               asp-route-category="student"
+                               class="text-slate-300 hover:text-white no-underline">
+                                Laptop sinh viên
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Laptop"
+                               asp-action="Index"
+                               asp-route-category="graphic"
+                               class="text-slate-300 hover:text-white no-underline">
+                                Laptop đồ họa
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Laptop"
+                               asp-action="Index"
+                               asp-route-brand="Apple"
+                               class="text-slate-300 hover:text-white no-underline">
+                                MacBook
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">
+                        Chức năng nổi bật
+                    </h4>
+
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li>Tư vấn laptop bằng AI</li>
+                        <li>So sánh sản phẩm</li>
+                        <li>Danh sách yêu thích</li>
+                        <li>Giỏ hàng tiện lợi</li>
+                        <li>Thanh toán ZaloPay Sandbox</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">
+                        Vị trí cửa hàng
+                    </h4>
+
+                    <div class="w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-700 shadow-sm bg-slate-800">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2275.1463737491235!2d107.59191724829262!3d16.45908028546792!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3141a13f462a1445%3A0x1b70ba6cb49fb526!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBLaG9hIGjhu41jIEh14bq_!5e0!3m2!1svi!2s!4v1779351729496!5m2!1svi!2s"
+                                class="w-full h-full"
+                                style="border:0;"
+                                allowfullscreen=""
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div class="border-t border-slate-700 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-slate-400">
+                    © 2026 LaptopShop. All rights reserved.
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    
+
+    @if (!(User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("admin")))
+    {
+        @await Html.PartialAsync("_ChatbotWidget")
+    }
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        document.addEventListener("submit", function (e) {
+            if (e.target.classList.contains("compare-form")) {
+                sessionStorage.setItem("compareScrollY", window.scrollY);
+            }
+        });
+
+        window.addEventListener("load", function () {
+            const scrollY = sessionStorage.getItem("compareScrollY");
+
+            if (scrollY !== null) {
+                sessionStorage.removeItem("compareScrollY");
+
+                setTimeout(function () {
+                    window.scrollTo({
+                        top: parseInt(scrollY),
+                        behavior: "instant"
+                    });
+                }, 50);
+            }
+        });
+    </script>
+    <script>
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            if (!container || !message) return;
+
+            let bg = "bg-blue-50";
+            let border = "border-blue-200";
+            let text = "text-blue-700";
+            let icon = "info";
+
+            if (type === "success") {
+                bg = "bg-green-50";
+                border = "border-green-200";
+                text = "text-green-700";
+                icon = "check_circle";
+            }
+
+            if (type === "error") {
+                bg = "bg-red-50";
+                border = "border-red-200";
+                text = "text-red-700";
+                icon = "error";
+            }
+
+            const toast = document.createElement("div");
+            toast.className = `${bg} ${border} ${text} border rounded-lg shadow-lg px-4 py-3 flex items-start gap-3 animate-fade-in`;
+
+            toast.innerHTML = `
+                <span class="material-symbols-outlined text-[22px]">${icon}</span>
+
+                <div class="flex-1 text-sm font-medium">
+                    ${message}
+                </div>
+
+                <button type="button" class="hover:opacity-70" onclick="this.closest('div').remove()">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+    <script>
+        const successMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]?.ToString()));
+        const errorMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]?.ToString()));
+        const infoMessage = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Info"]?.ToString()));
+
+        if (successMessage) {
+            showToast(successMessage, "success");
+        }
+
+        if (errorMessage) {
+            showToast(errorMessage, "error");
+        }
+
+        if (infoMessage) {
+            showToast(infoMessage, "info");
+        }
+    </script>
+    
+</body>
+</html>

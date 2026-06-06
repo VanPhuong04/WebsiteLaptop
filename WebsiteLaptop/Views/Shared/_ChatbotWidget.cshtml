@@ -1,0 +1,63 @@
+﻿<div id="ai-chat-widget" class="ai-chat-widget">
+    <button id="ai-chat-toggle"
+            type="button"
+            class="ai-chat-toggle"
+            title="Tư vấn laptop bằng AI"
+            onclick="toggleAiChat()">
+        <span class="material-symbols-outlined">smart_toy</span>
+    </button>
+
+    <div id="ai-chat-panel" class="ai-chat-panel ai-chat-hidden">
+        <div class="ai-chat-header">
+            <div>
+                <div class="ai-chat-title">Trợ lý tư vấn laptop</div>
+                <div class="ai-chat-subtitle">AI gợi ý laptop theo nhu cầu của bạn</div>
+            </div>
+
+            <button type="button"
+                    class="ai-chat-close"
+                    onclick="toggleAiChat()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div id="ai-chat-messages" class="ai-chat-messages">
+            <div class="ai-msg ai-msg-bot">
+                <div class="ai-msg-content">
+                    Xin chào! Bạn hãy cho mình biết nhu cầu mua laptop nhé.
+                    <br />
+                    Ví dụ: <b>“Tôi cần laptop học lập trình khoảng 20 triệu, RAM 16GB”</b>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-chat-suggestions">
+            <button type="button" onclick="quickAsk('Em cần laptop học lập trình khoảng 20 triệu, ưu tiên RAM và SSD')">
+                Lập trình 20 triệu
+            </button>
+
+            <button type="button" onclick="quickAsk('Tôi cần laptop chơi game khoảng 25 triệu, ưu tiên card đồ họa mạnh')">
+                Gaming 25 triệu
+            </button>
+
+            <button type="button" onclick="quickAsk('Em cần laptop văn phòng nhẹ pin lâu khoảng 15 triệu')">
+                Văn phòng nhẹ pin lâu
+            </button>
+        </div>
+
+        <div class="ai-chat-input-area">
+            <input id="ai-chat-input"
+                   class="ai-chat-input"
+                   type="text"
+                   placeholder="Nhập nhu cầu của bạn..."
+                   onkeydown="handleAiChatEnter(event)" />
+
+            <button id="ai-chat-send"
+                    type="button"
+                    class="ai-chat-send"
+                    onclick="sendAiChat()">
+                <span class="material-symbols-outlined">send</span>
+            </button>
+        </div>
+    </div>
+</div>

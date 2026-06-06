@@ -1,0 +1,84 @@
+﻿@model WebsiteLaptop.Models.Order
+
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+
+    string PaymentText(string? method)
+    {
+        return method == "cod"
+            ? "Thanh toán khi nhận hàng (COD)"
+            : method ?? "Đang cập nhật";
+    }
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)] flex items-center justify-center px-6 py-12">
+
+    <main class="w-full max-w-2xl bg-white rounded-xl border border-outline-variant shadow-[0px_4px_12px_rgba(0,0,0,0.08)] p-10 text-center">
+
+        <div class="w-20 h-20 rounded-full border-4 border-green-500 flex items-center justify-center mx-auto mb-8">
+            <span class="material-symbols-outlined text-green-600 text-[48px]">
+                check
+            </span>
+        </div>
+
+        <h1 class="text-[36px] leading-tight font-bold text-primary mb-4">
+            Đặt hàng thành công
+        </h1>
+
+        <p class="text-lg text-on-surface-variant max-w-xl mx-auto mb-10">
+            Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận.
+        </p>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded-xl p-6 text-left mb-10">
+
+            <div class="flex justify-between py-3 border-b border-outline-variant">
+                <span class="text-on-surface-variant">Mã đơn hàng:</span>
+                <span class="font-semibold text-on-surface">
+                    #DH-@Model.OrderId.ToString("D6")
+                </span>
+            </div>
+
+            <div class="flex justify-between py-3 border-b border-outline-variant">
+                <span class="text-on-surface-variant">Ngày đặt:</span>
+                <span class="font-semibold text-on-surface">
+                    @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                </span>
+            </div>
+
+            <div class="flex justify-between py-3 border-b border-outline-variant">
+                <span class="text-on-surface-variant">Phương thức thanh toán:</span>
+                <span class="font-semibold text-on-surface">
+                    @PaymentText(Model.PaymentMethod)
+                </span>
+            </div>
+
+            <div class="flex justify-between py-3 border-b border-outline-variant">
+                <span class="text-on-surface-variant">Tổng tiền:</span>
+                <span class="font-bold text-primary">
+                    @Model.TotalAmount.ToString("N0")đ
+                </span>
+            </div>
+
+            <div class="flex justify-between py-3">
+                <span class="text-on-surface-variant">Trạng thái:</span>
+                <span class="font-semibold text-primary">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+            <a asp-controller="Laptop"
+               asp-action="Index"
+               class="flex-1 h-[50px] bg-primary text-white rounded-lg font-semibold hover:bg-primary-container transition-all flex items-center justify-center no-underline">
+                Tiếp tục mua sắm
+            </a>
+
+            <a asp-controller="Order"
+               asp-action="MyOrders"
+               class="flex-1 h-[50px] border border-primary text-primary rounded-lg font-semibold hover:bg-secondary-container transition-all flex items-center justify-center no-underline">
+                Xem đơn hàng của tôi
+            </a>
+        </div>
+    </main>
+</div>

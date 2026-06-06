@@ -1,0 +1,161 @@
+﻿@model WebsiteLaptop.ViewModels.AdminRevenueVM
+
+@{
+    ViewData["Title"] = "Thống kê doanh thu";
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                    Thống kê doanh thu
+                </h1>
+
+                <p class="text-on-surface-variant">
+                    Theo dõi doanh thu từ các đơn hàng đã giao.
+                </p>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="Orders"
+               class="h-[44px] px-5 border border-primary text-primary rounded-lg font-semibold hover:bg-secondary-container transition-all flex items-center gap-1 no-underline">
+                <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+                Quản lý đơn hàng
+            </a>
+        </div>
+
+        <section class="bg-white border border-outline-variant rounded-xl shadow-sm p-6 mb-8">
+            <form method="get" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto_auto] gap-4 items-end">
+                <div>
+                    <label class="block text-sm font-semibold text-on-surface mb-2">
+                        Từ ngày
+                    </label>
+                    <input type="date"
+                           name="fromDate"
+                           value="@Model.FromDate.ToString("yyyy-MM-dd")"
+                           class="w-full h-12 rounded-lg border-outline-variant focus:border-primary focus:ring-primary" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-on-surface mb-2">
+                        Đến ngày
+                    </label>
+                    <input type="date"
+                           name="toDate"
+                           value="@Model.ToDate.ToString("yyyy-MM-dd")"
+                           class="w-full h-12 rounded-lg border-outline-variant focus:border-primary focus:ring-primary" />
+                </div>
+
+                <button type="submit"
+                        class="h-12 px-6 rounded-lg bg-primary text-white font-semibold hover:bg-primary-container transition-colors">
+                    Lọc
+                </button>
+
+                <a asp-controller="Admin"
+                   asp-action="Revenue"
+                   class="h-12 px-6 rounded-lg border border-outline-variant text-on-surface-variant font-semibold flex items-center justify-center hover:border-primary hover:text-primary transition-colors no-underline">
+                    Tháng này
+                </a>
+            </form>
+        </section>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm">
+                <div class="text-on-surface-variant mb-2">Tổng doanh thu</div>
+                <div class="text-[30px] font-bold text-primary">
+                    @Model.TotalRevenue.ToString("N0")đ
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm">
+                <div class="text-on-surface-variant mb-2">Đơn đã giao</div>
+                <div class="text-[30px] font-bold text-green-700">
+                    @Model.CompletedOrderCount
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm">
+                <div class="text-on-surface-variant mb-2">Sản phẩm đã bán</div>
+                <div class="text-[30px] font-bold text-purple-700">
+                    @Model.SoldProductCount
+                </div>
+            </div>
+
+            <div class="bg-white border border-outline-variant rounded-xl p-6 shadow-sm">
+                <div class="text-on-surface-variant mb-2">Trung bình / đơn</div>
+                <div class="text-[30px] font-bold text-blue-700">
+                    @Model.AverageOrderValue.ToString("N0")đ
+                </div>
+            </div>
+
+        </div>
+
+
+        <section class="bg-white border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+            <div class="px-6 py-5 border-b border-outline-variant">
+                <h2 class="text-[24px] font-semibold text-on-surface">
+                    Top laptop bán chạy
+                </h2>
+                <p class="text-sm text-on-surface-variant mt-1">
+                    Dữ liệu tính theo đơn hàng đã giao trong khoảng thời gian đã chọn.
+                </p>
+            </div>
+
+            @if (Model.TopProducts.Any())
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[800px]">
+                        <thead class="bg-surface-container-low border-b border-outline-variant">
+                            <tr class="text-left text-sm text-on-surface-variant">
+                                <th class="px-6 py-4 font-semibold">STT</th>
+                                <th class="px-6 py-4 font-semibold">Laptop</th>
+                                <th class="px-6 py-4 font-semibold text-center">Số lượng bán</th>
+                                <th class="px-6 py-4 font-semibold text-right">Doanh thu</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="divide-y divide-outline-variant">
+                            @for (int i = 0; i < Model.TopProducts.Count; i++)
+                            {
+                                var item = Model.TopProducts[i];
+
+                                <tr class="hover:bg-surface-container-low transition-colors">
+                                    <td class="px-6 py-4 font-semibold text-on-surface">
+                                        @(i + 1)
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        <div class="font-semibold text-on-surface">
+                                            @item.LaptopName
+                                        </div>
+                                        <div class="text-sm text-on-surface-variant">
+                                            Mã laptop: @item.LaptopId
+                                        </div>
+                                    </td>
+
+                                    <td class="px-6 py-4 text-center font-semibold text-on-surface">
+                                        @item.SoldQuantity
+                                    </td>
+
+                                    <td class="px-6 py-4 text-right font-bold text-primary">
+                                        @item.Revenue.ToString("N0")đ
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-10 text-center text-on-surface-variant">
+                    Chưa có dữ liệu doanh thu trong khoảng thời gian này.
+                </div>
+            }
+        </section>
+
+    </main>
+</div>

@@ -1,0 +1,228 @@
+﻿@model WebsiteLaptop.ViewModels.RegisterVM
+
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)] flex items-center justify-center px-6 py-12">
+
+    <main class="w-full max-w-[560px] bg-white rounded-lg shadow-[0px_4px_12px_rgba(0,0,0,0.05)] overflow-hidden border border-outline-variant">
+
+        <div class="p-12 pb-0 flex flex-col items-center text-center">
+            <div class="mb-3 text-primary">
+                <span class="material-symbols-outlined text-[48px]">
+                    laptop_chromebook
+                </span>
+            </div>
+
+            <h1 class="text-[32px] leading-tight font-semibold text-on-surface mb-1">
+                Đăng ký tài khoản
+            </h1>
+
+            <p class="text-base text-on-surface-variant max-w-[400px]">
+                Tạo tài khoản để mua laptop, lưu sản phẩm yêu thích và theo dõi đơn hàng.
+            </p>
+        </div>
+
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post"
+              class="p-12 space-y-6">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-error text-sm"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div class="flex flex-col gap-1">
+                    <label asp-for="FullName"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Họ và tên
+                    </label>
+
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline">
+                            person
+                        </span>
+
+                        <input asp-for="FullName"
+                               class="w-full h-[48px] pl-[44px] pr-3 bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                               placeholder="Nguyễn Văn A"
+                               type="text" />
+                    </div>
+
+                    <span asp-validation-for="FullName" class="text-error text-sm"></span>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label asp-for="Phone"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Số điện thoại
+                    </label>
+
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline">
+                            call
+                        </span>
+
+                        <input asp-for="Phone"
+                               class="w-full h-[48px] pl-[44px] pr-3 bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                               placeholder="0123456789"
+                               type="tel" />
+                    </div>
+
+                    <span asp-validation-for="Phone" class="text-error text-sm"></span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label asp-for="Email"
+                       class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                    Email
+                </label>
+
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3 text-outline">
+                        mail
+                    </span>
+
+                    <input asp-for="Email"
+                           class="w-full h-[48px] pl-[44px] pr-3 bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                           placeholder="example@email.com"
+                           type="email" />
+                </div>
+
+                <span asp-validation-for="Email" class="text-error text-sm"></span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label asp-for="Address"
+                       class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                    Địa chỉ
+                </label>
+
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3 text-outline">
+                        location_on
+                    </span>
+
+                    <input asp-for="Address"
+                           class="w-full h-[48px] pl-[44px] pr-3 bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                           placeholder="Số nhà, tên đường, Phường/Xã..."
+                           type="text" />
+                </div>
+
+                <span asp-validation-for="Address" class="text-error text-sm"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div class="flex flex-col gap-1">
+                    <label asp-for="Password"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Mật khẩu
+                    </label>
+
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline">
+                            lock
+                        </span>
+                        <input asp-for="Password"
+                               id="registerPassword"
+                               class="w-full h-[48px] pl-[44px] pr-[48px] bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                               placeholder="••••••••"
+                               type="password" />
+
+                        <button type="button"
+                                onclick="togglePasswordVisibility('registerPassword', 'registerPasswordIcon')"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-primary transition-colors">
+                            <span id="registerPasswordIcon" class="material-symbols-outlined text-[22px]">
+                                visibility
+                            </span>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password" class="text-error text-sm"></span>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label asp-for="ConfirmPassword"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                        Xác nhận mật khẩu
+                    </label>
+
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline">
+                            shield
+                        </span>
+
+                        <input asp-for="ConfirmPassword"
+                               id="registerConfirmPassword"
+                               class="w-full h-[48px] pl-[44px] pr-[48px] bg-surface-bright border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-base text-on-surface"
+                               placeholder="••••••••"
+                               type="password" />
+
+                        <button type="button"
+                                onclick="togglePasswordVisibility('registerConfirmPassword', 'registerConfirmPasswordIcon')"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-primary transition-colors">
+                            <span id="registerConfirmPasswordIcon" class="material-symbols-outlined text-[22px]">
+                                visibility
+                            </span>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="ConfirmPassword" class="text-error text-sm"></span>
+                </div>
+            </div>
+
+            <button type="submit"
+                    class="w-full h-[48px] bg-primary text-white font-bold text-base rounded-lg shadow-sm hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-1 mt-6">
+                Đăng ký
+                <span class="material-symbols-outlined">
+                    arrow_forward
+                </span>
+            </button>
+
+            <div class="pt-6 text-center border-t border-outline-variant">
+                <p class="text-sm text-on-surface-variant">
+                    Đã có tài khoản?
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="text-primary font-semibold hover:underline ml-1 no-underline">
+                        Đăng nhập
+                    </a>
+                </p>
+            </div>
+        </form>
+
+        <div class="bg-surface-container-low px-12 py-3 text-center">
+            <p class="text-[10px] text-outline uppercase tracking-wider font-bold">
+                Bằng cách đăng ký, bạn đồng ý với các điều khoản sử dụng của hệ thống.
+            </p>
+        </div>
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (!input || !icon) {
+                return;
+            }
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.textContent = "visibility_off";
+            } else {
+                input.type = "password";
+                icon.textContent = "visibility";
+            }
+        }
+    </script>
+}

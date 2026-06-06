@@ -1,0 +1,109 @@
+@model IEnumerable<WebsiteLaptop.Models.Laptop>
+@functions {
+    string GetLaptopImage(WebsiteLaptop.Models.Laptop laptop)
+    {
+        var imageName = laptop.Images?.FirstOrDefault(i => i.IsPrimary)?.url
+                        ?? laptop.Images?.FirstOrDefault()?.url;
+
+        if (string.IsNullOrWhiteSpace(imageName))
+        {
+            return "/images/laptops/no_img.jpg";
+        }
+
+        return imageName.StartsWith("/") || imageName.StartsWith("http")
+            ? imageName
+            : "/images/laptops/" + imageName;
+    }
+}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    @foreach (var laptop in Model)
+    {
+        var image = GetLaptopImage(laptop);
+
+        <div class="bg-white rounded-lg border border-outline-variant overflow-hidden hover:shadow-[0px_12px_24px_rgba(0,0,0,0.1)] transition-shadow duration-300 flex flex-col h-full shadow-[0px_4px_12px_rgba(0,0,0,0.05)] relative">
+
+            
+
+            <a asp-controller="Laptop"
+               asp-action="Details"
+               asp-route-id="@laptop.LaptopId">
+                <img src="@image"
+                     alt="@laptop.Name"
+                     class="w-full h-48 object-contain border-b border-outline-variant bg-white p-3"
+                     onerror="this.src='/images/laptops/no_img.jpg'" />
+            </a>
+
+            <div class="p-6 flex flex-col flex-1 gap-3">
+                <div class="text-xs font-bold text-on-surface-variant uppercase tracking-wide">
+                    @(laptop.BrandInfo?.Name ?? "Đang cập nhật")
+                </div>
+
+                <a asp-controller="Laptop"
+                   asp-action="Details"
+                   asp-route-id="@laptop.LaptopId"
+                   class="text-on-surface no-underline hover:text-primary">
+                    <h3 class="text-lg font-semibold line-clamp-2 min-h-[56px]">
+                        @laptop.Name
+                    </h3>
+                </a>
+
+                <div class="bg-surface p-2 rounded text-xs text-on-surface-variant flex flex-col gap-1 mt-auto">
+                    <span>CPU: @(string.IsNullOrEmpty(laptop.Cpu) ? "Đang cập nhật" : laptop.Cpu)</span>
+                    <span>RAM: @(string.IsNullOrEmpty(laptop.Ram) ? "Đang cập nhật" : laptop.Ram)</span>
+                    <span>GPU: @(string.IsNullOrEmpty(laptop.Gpu) ? "Đang cập nhật" : laptop.Gpu)</span>
+                </div>
+
+                <div class="text-[24px] font-semibold text-primary mt-2">
+                    @laptop.Price.ToString("N0")đ
+                </div>
+            </div>
+
+            <div class="p-6 pt-0 flex gap-1 mt-auto">
+                <form asp-controller="Cart"
+                      asp-action="Add"
+                      method="post"
+                      class="cart-add-form flex-1">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+                    <input type="hidden" name="qty" value="1" />
+
+                    <button type="submit"
+                            class="w-full bg-primary text-white text-sm py-2 rounded font-medium hover:bg-primary-container transition-colors">
+                        Thêm giỏ
+                    </button>
+                </form>
+
+                <form asp-controller="Wishlist"
+                      asp-action="Add"
+                      method="post"
+                      class="wishlist-add-form">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                    <button type="submit"
+                            class="w-12 h-full flex items-center justify-center bg-secondary-container text-primary rounded hover:bg-surface-container-high transition-colors"
+                            title="Yêu thích">
+                        <span class="material-symbols-outlined">favorite</span>
+                    </button>
+                </form>
+
+                <form asp-controller="Compare"
+                      asp-action="Add"
+                      method="post"
+                      class="compare-form">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                    <button type="submit"
+                            class="w-12 h-full flex items-center justify-center bg-secondary-container text-primary rounded hover:bg-surface-container-high transition-colors"
+                            title="So sánh">
+                        <span class="material-symbols-outlined">compare_arrows</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

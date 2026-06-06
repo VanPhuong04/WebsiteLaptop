@@ -1,0 +1,304 @@
+﻿@model List<WebsiteLaptop.Models.Laptop>
+
+@{
+    ViewData["Title"] = "So sánh laptop";
+
+    var laptops = Model ?? new List<WebsiteLaptop.Models.Laptop>();
+
+    string Text(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "Đang cập nhật" : value;
+    }
+
+    string WeightText(decimal? value)
+    {
+        return value.HasValue ? $"{value.Value:N2} kg" : "Đang cập nhật";
+    }
+
+
+
+    string GetImage(WebsiteLaptop.Models.Laptop laptop)
+    {
+        var imageName = laptop.Images?.FirstOrDefault(x => x.IsPrimary)?.url
+                        ?? laptop.Images?.FirstOrDefault()?.url;
+
+        if (string.IsNullOrEmpty(imageName))
+        {
+            return "/images/laptops/no-img.jpg";
+        }
+
+        return imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+    }
+
+    bool IsDifferent(List<string> values)
+    {
+        return values
+            .Select(x => (x ?? "").Trim().ToLower())
+            .Distinct()
+            .Count() > 1;
+    }
+
+    var rows = new List<(string Label, Func<WebsiteLaptop.Models.Laptop, string> Value)>
+    {
+        ("Thương hiệu",l => l.BrandInfo?.Name ?? "Đang cập nhật"),
+        ("CPU", l => Text(l.Cpu)),
+        ("RAM", l => Text(l.Ram)),
+        ("GPU", l => Text(l.Gpu)),
+        ("Ổ cứng", l => Text(l.Storage)),
+        ("Màn hình", l => Text(l.Screen)),
+        ("Trọng lượng", l => WeightText(l.Weight)),
+        ("Giá bán", l => $"{l.Price:N0}đ"),
+        ("Danh mục", l => l.CategoryInfo?.Name ?? "Đang cập nhật")
+    };
+}
+
+<style>
+    .compare-row:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<div class="bg-background text-on-background min-h-[calc(100vh-90px)]">
+
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <h1 class="text-[40px] leading-tight font-bold text-on-surface mb-2">
+                    So sánh laptop
+                </h1>
+
+                <p class="text-lg text-on-surface-variant">
+                    So sánh chi tiết các sản phẩm đã chọn
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <a asp-controller="Laptop"
+                   asp-action="Index"
+                   class="h-[44px] px-5 border border-primary text-primary font-semibold rounded-lg hover:bg-secondary-container transition-all flex items-center gap-1 no-underline">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                    Quay lại chọn sản phẩm
+                </a>
+
+                @if (laptops.Any())
+                {
+                    <form asp-controller="Compare"
+                          asp-action="Clear"
+                          method="post"
+                          class="compare-page-form compare-clear-form">
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="inline-flex items-center justify-center h-[40px] px-4 rounded-lg bg-error text-white font-semibold hover:opacity-90 transition">
+                            Xóa tất cả
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        @if (laptops.Count < 2)
+        {
+            <div class="bg-white border border-outline-variant rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] p-12 text-center max-w-2xl mx-auto">
+
+                <div class="w-28 h-28 rounded-full bg-surface-container-high flex items-center justify-center mx-auto mb-8">
+                    <span class="material-symbols-outlined text-outline text-[56px]">
+                        compare_arrows
+                    </span>
+                </div>
+
+                <h2 class="text-[28px] font-semibold text-on-surface mb-3">
+                    Chưa đủ sản phẩm để so sánh
+                </h2>
+
+                <p class="text-on-surface-variant text-base mb-8">
+                    Bạn cần chọn ít nhất 2 laptop để xem bảng so sánh chi tiết.
+                </p>
+
+                <a asp-controller="Laptop"
+                   asp-action="Index"
+                   class="inline-flex items-center justify-center h-[48px] px-10 rounded-lg bg-primary text-white font-semibold hover:bg-primary-container transition-colors no-underline">
+                    Xem sản phẩm
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="relative overflow-x-auto bg-white shadow-md rounded-xl border border-outline-variant">
+
+                <table class="w-full text-left border-collapse min-w-[900px]">
+
+                    <thead class="bg-white sticky top-0 z-10 shadow-sm">
+                        <tr>
+                            <th class="w-[230px] p-6 bg-surface-container-low border-b border-outline-variant align-top">
+                                <div class="flex flex-col gap-2">
+                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">
+                                        Thông số kỹ thuật
+                                    </span>
+
+                                    <div class="flex items-center gap-1 text-on-surface-variant">
+                                        <span class="material-symbols-outlined text-[18px]">info</span>
+                                        <span class="text-sm">
+                                            So sánh @laptops.Count sản phẩm
+                                        </span>
+                                    </div>
+                                </div>
+                            </th>
+
+                            @foreach (var laptop in laptops)
+                            {
+                                var image = GetImage(laptop);
+
+                                <th class="p-6 border-b border-outline-variant text-center align-top">
+                                    <div class="flex flex-col items-center gap-3 relative">
+
+                                        <form asp-controller="Compare"
+                                              asp-action="Remove"
+                                              method="post"
+                                              class="compare-page-form absolute top-0 right-0">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                                            <button type="submit"
+                                                    title="Xóa khỏi so sánh"
+                                                    class="w-8 h-8 rounded-full bg-red-50 text-error border border-red-200 flex items-center justify-center hover:bg-error hover:text-white transition-colors">
+                                                <span class="material-symbols-outlined text-[18px]">close</span>
+                                            </button>
+                                        </form>
+
+                                        <a asp-controller="Laptop"
+                                           asp-action="Details"
+                                           asp-route-id="@laptop.LaptopId"
+                                           class="no-underline">
+                                            <img src="@image"
+                                                 alt="@laptop.Name"
+                                                 class="w-40 h-28 object-contain mb-2 mx-auto" />
+                                        </a>
+
+                                        <span class="bg-secondary-container text-on-secondary-container text-[10px] px-2 py-1 rounded-full font-bold uppercase">
+                                            @(laptop.BrandInfo?.Name ?? "Đang cập nhật")
+                                        </span>
+
+                                        <a asp-controller="Laptop"
+                                           asp-action="Details"
+                                           asp-route-id="@laptop.LaptopId"
+                                           class="text-on-surface hover:text-primary no-underline">
+                                            <h3 class="text-base font-bold line-clamp-2 min-h-[48px]">
+                                                @laptop.Name
+                                            </h3>
+                                        </a>
+
+                                        <p class="text-primary font-bold text-[24px]">
+                                            @laptop.Price.ToString("N0")đ
+                                        </p>
+
+                                        @if (laptop.Stock > 0)
+                                        {
+                                            <form asp-controller="Cart"
+                                                  asp-action="Add"
+                                                  method="post"
+                                                  class="w-full">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+                                                <input type="hidden" name="qty" value="1" />
+
+                                                <button type="submit"
+                                                        class="w-full h-[44px] bg-primary text-white font-semibold rounded-lg hover:bg-primary-container transition-colors flex items-center justify-center gap-1">
+                                                    <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                                                    Thêm vào giỏ
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    disabled
+                                                    class="w-full h-[44px] bg-surface-container-high text-on-surface-variant font-semibold rounded-lg cursor-not-allowed">
+                                                Hết hàng
+                                            </button>
+                                        }
+                                    </div>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var row in rows)
+                        {
+                            var values = laptops.Select(row.Value).ToList();
+                            var different = IsDifferent(values);
+
+                            <tr class="compare-row border-b border-outline-variant last:border-b-0">
+
+                                <td class="p-6 font-bold text-on-surface-variant border-r border-outline-variant bg-surface-container-low">
+                                    @row.Label
+                                </td>
+
+                                @foreach (var value in values)
+                                {
+                                    <td class="p-6 text-center text-on-surface text-base @(different ? "bg-secondary-fixed/20 font-semibold" : "")">
+                                        @if (row.Label == "Danh mục")
+                                        {
+                                            <span class="bg-surface-container-highest text-on-surface-variant text-xs px-2 py-1 rounded">
+                                                @value
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            @value
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="mt-10 flex flex-wrap justify-center gap-3">
+                <a asp-controller="Laptop"
+                   asp-action="Index"
+                   class="px-8 h-[48px] border-2 border-primary text-primary font-bold rounded-lg hover:bg-secondary-container transition-all flex items-center gap-1 no-underline">
+                    <span class="material-symbols-outlined">keyboard_return</span>
+                    Quay lại chọn sản phẩm
+                </a>
+            </div>
+        }
+    </main>
+
+    <div id="compareClearConfirmModal"
+         class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/40 px-4">
+
+        <div class="w-full max-w-md rounded-xl bg-white shadow-xl border border-outline-variant overflow-hidden">
+
+            <div class="px-6 py-5">
+                <h3 class="text-lg font-semibold text-on-surface">
+                    Xác nhận xóa danh sách so sánh
+                </h3>
+                <p class="text-on-surface-variant leading-6">
+                    Bạn có chắc chắn muốn xóa tất cả sản phẩm khỏi danh sách so sánh không?
+                </p>
+            </div>
+
+            <div class="px-6 py-4 border-t border-outline-variant flex justify-end gap-3 bg-surface-container-low">
+                <button type="button"
+                        onclick="closeCompareClearConfirm()"
+                        class="h-[40px] px-4 rounded-lg border border-outline-variant bg-white text-on-surface font-medium hover:bg-surface-container transition">
+                    Hủy
+                </button>
+
+                <button type="button"
+                        id="confirmCompareClearBtn"
+                        class="h-[40px] px-4 rounded-lg bg-error text-white font-semibold hover:opacity-90 transition">
+                    Xóa tất cả
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

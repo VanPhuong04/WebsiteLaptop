@@ -1,0 +1,136 @@
+﻿@model WebsiteLaptop.ViewModels.LoginVM
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="bg-surface-container-low min-h-[calc(100vh-90px)] flex items-center justify-center px-6 py-12">
+
+    <main class="w-full max-w-[480px] bg-white rounded-lg shadow-[0px_4px_12px_rgba(0,0,0,0.05)] overflow-hidden border border-outline-variant">
+
+        <div class="pt-12 px-12 pb-3 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-secondary-container rounded-full mb-6">
+                <span class="material-symbols-outlined text-primary text-[32px]">
+                    laptop_mac
+                </span>
+            </div>
+
+            <h1 class="text-[32px] leading-tight font-semibold text-primary mb-1">
+                Đăng nhập
+            </h1>
+
+            <p class="text-sm text-on-surface-variant max-w-[320px] mx-auto">
+                Đăng nhập để mua hàng, quản lý giỏ hàng và theo dõi đơn hàng của bạn.
+            </p>
+        </div>
+
+        <div class="px-12 pb-12">
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post"
+                  class="space-y-6">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-error text-sm"></div>
+
+                <div class="space-y-2">
+                    <label asp-for="Email"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider block">
+                        Email
+                    </label>
+
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-outline group-focus-within:text-primary transition-colors">
+                                mail
+                            </span>
+                        </div>
+
+                        <input asp-for="Email"
+                               class="w-full h-[48px] pl-[44px] pr-6 py-3 bg-surface-bright border border-outline-variant rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-outline/50"
+                               placeholder="example@email.com"
+                               type="email" />
+                    </div>
+
+                    <span asp-validation-for="Email" class="text-error text-sm"></span>
+                </di
+                <div class="space-y-2">
+                    <label asp-for="Password"
+                           class="text-xs font-bold text-on-surface-variant uppercase tracking-wider block">
+                        Mật khẩu
+                    </label>
+
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-outline group-focus-within:text-primary transition-colors">
+                                lock
+                            </span>
+                        </div>
+
+                        <input asp-for="Password"
+                               id="loginPassword"
+                               class="w-full h-[48px] pl-[44px] pr-[48px] py-3 bg-surface-bright border border-outline-variant rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-outline/50"
+                               placeholder="••••••••"
+                               type="password" />
+
+                        <button type="button"
+                                onclick="togglePasswordVisibility('loginPassword', 'loginPasswordIcon')"
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-primary transition-colors">
+                            <span id="loginPasswordIcon" class="material-symbols-outlined text-[22px]">
+                                visibility
+                            </span>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password" class="text-error text-sm"></span>
+                </div>
+
+                
+             
+                <button type="submit"
+                        class="w-full h-[48px] bg-primary text-white hover:bg-primary-container transition-all duration-200 rounded-lg text-base font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]">
+                    <span class="material-symbols-outlined">
+                        login
+                    </span>
+                    Đăng nhập
+                </button>
+            </form>
+
+            
+            <div class="text-center pt-6 mt-8 border-t border-outline-variant">
+                <p class="text-base text-on-surface-variant">
+                    Chưa có tài khoản?
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="text-primary font-semibold hover:underline ml-1 no-underline">
+                        Đăng ký ngay
+                    </a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+
+            if (!input || !icon) {
+                return;
+            }
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.textContent = "visibility_off";
+            } else {
+                input.type = "password";
+                icon.textContent = "visibility";
+            }
+        }
+    </script>
+}

@@ -1,0 +1,292 @@
+﻿@model List<WebsiteLaptop.Models.Laptop>
+
+@{
+    ViewData["Title"] = "Quản lý laptop";
+
+    string q = ViewBag.Q as string ?? "";
+    string selectedBrand = ViewBag.Brand as string ?? "";
+    string selectedStatus = ViewBag.Status as string ?? "";
+    var brands = ViewBag.Brands as List<string> ?? new List<string>();
+
+    string GetImage(WebsiteLaptop.Models.Laptop laptop)
+    {
+        var imageName = laptop.Images?.FirstOrDefault(i => i.IsPrimary)?.url
+                        ?? laptop.Images?.FirstOrDefault()?.url;
+
+        if (string.IsNullOrEmpty(imageName))
+        {
+            return "/images/laptops/no_img.jpg";
+        }
+
+        return imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+    }
+
+
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[1320px] mx-auto px-6 py-12">
+
+        <div class="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+                <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                    Quản lý laptop
+                </h1>
+
+                <p class="text-lg text-on-surface-variant">
+                    Thêm, chỉnh sửa và quản lý danh sách laptop trong hệ thống.
+                </p>
+            </div>
+
+            <a asp-controller="Admin"
+               asp-action="CreateLaptop"
+               class="h-[46px] px-6 bg-primary text-white rounded-lg font-semibold hover:bg-primary-container transition-all flex items-center gap-2 no-underline">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+                Thêm laptop
+            </a>
+        </div>
+
+        <form method="get" class="bg-white border border-outline-variant rounded-xl p-4 shadow-sm mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+                <div class="md:col-span-5 relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                        search
+                    </span>
+
+                    <input name="q"
+                           value="@q"
+                           class="w-full h-[48px] pl-11 pr-4 rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                           placeholder="Tìm theo tên laptop, hãng hoặc cấu hình" />
+                </div>
+
+                <div class="md:col-span-3">
+                    <select name="brand"
+                            class="w-full h-[48px] rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">Tất cả hãng</option>
+                        @foreach (var b in brands)
+                        {
+                            <option value="@b" selected="@(selectedBrand == b)">
+                                @b
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="md:col-span-3">
+                    <select name="status"
+                            class="w-full h-[48px] rounded-lg border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="selling" selected="@(selectedStatus == "selling")">Đang bán</option>
+                        <option value="stopped" selected="@(selectedStatus == "stopped")">Ngừng bán</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-1">
+                    <button class="w-full h-[48px] bg-primary text-white rounded-lg font-semibold hover:bg-primary-container transition-all flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[20px]">filter_list</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+
+        <div class="bg-white border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1100px]">
+                    <thead class="bg-surface-container-low border-b border-outline-variant">
+                        <tr class="text-left text-sm text-on-surface-variant">
+                            <th class="px-6 py-4 font-semibold">Laptop</th>
+                            <th class="px-6 py-4 font-semibold">Hãng</th>
+                            <th class="px-6 py-4 font-semibold">Cấu hình</th>
+                            <th class="px-6 py-4 font-semibold">Danh mục</th>
+                            <th class="px-6 py-4 font-semibold text-right">Giá bán</th>
+                            <th class="px-6 py-4 font-semibold text-center">Tồn kho</th>
+                            <th class="px-6 py-4 font-semibold">Trạng thái</th>
+                            <th class="px-6 py-4 font-semibold text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-outline-variant">
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="px-6 py-12 text-center text-on-surface-variant">
+                                    Không tìm thấy laptop nào.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var laptop in Model)
+                            {
+                                var image = GetImage(laptop);
+
+                                <tr class="hover:bg-surface-container-low transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-4">
+                                            <img src="@image"
+                                                 alt="@laptop.Name"
+                                                 class="w-20 h-20 object-contain rounded-lg border border-outline-variant bg-white" />
+
+                                            <div>
+                                                <div class="font-semibold text-on-surface line-clamp-2">
+                                                    @laptop.Name
+                                                </div>
+                                                <div class="text-sm text-on-surface-variant">
+                                                    ID: @laptop.LaptopId
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="px-6 py-4 font-semibold text-on-surface">
+                                        @(laptop.BrandInfo?.Name ?? "Đang cập nhật")
+                                    </td>
+
+                                    <td class="px-6 py-4 text-sm text-on-surface-variant">
+                                        <div>CPU: @(string.IsNullOrWhiteSpace(laptop.Cpu) ? "..." : laptop.Cpu)</div>
+                                        <div>RAM: @(string.IsNullOrWhiteSpace(laptop.Ram) ? "..." : laptop.Ram)</div>
+                                        <div>GPU: @(string.IsNullOrWhiteSpace(laptop.Gpu) ? "..." : laptop.Gpu)</div>
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-sm font-semibold whitespace-nowrap">
+                                            @(laptop.CategoryInfo?.Name ?? "Đang cập nhật")
+                                        </span>
+                                    </td>
+
+                                    <td class="px-6 py-4 text-right font-bold text-primary">
+                                        @laptop.Price.ToString("N0")đ
+                                    </td>
+
+                                    <td class="px-6 py-4 text-center">
+                                        @if (laptop.Stock <= 3)
+                                        {
+                                            <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-semibold">
+                                                @laptop.Stock
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="font-semibold text-on-surface">
+                                                @laptop.Stock
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        @if (laptop.IsSelling)
+                                        {
+                                            <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-semibold whitespace-nowrap">
+                                                Đang bán
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-semibold whitespace-nowrap">
+                                                Ngừng bán
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center justify-center gap-2">
+
+
+
+                                            <a asp-controller="Admin"
+                                               asp-action="EditLaptop"
+                                               asp-route-id="@laptop.LaptopId"
+                                               class="w-9 h-9 rounded-lg bg-blue-50 text-primary hover:bg-blue-100 flex items-center justify-center no-underline"
+                                               title="Sửa">
+                                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                                            </a>
+
+                                            <form asp-controller="Admin"
+                                                  asp-action="ToggleSelling"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden" name="id" value="@laptop.LaptopId" />
+
+                                                <button type="submit"
+                                                        onclick="return confirm('Bạn muốn thay đổi trạng thái bán của laptop này?')"
+                                                        class="w-9 h-9 rounded-lg @(laptop.IsSelling ? "bg-red-50 text-error hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100") flex items-center justify-center"
+                                                        title="Đổi trạng thái">
+                                                    <span class="material-symbols-outlined text-[18px]">
+                                                        @(laptop.IsSelling ? "block" : "check_circle")
+                                                    </span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                @{
+                    int currentPage = ViewBag.Page ?? 1;
+                    int totalPages = ViewBag.TotalPages ?? 1;
+                    int totalItems = ViewBag.TotalItems ?? 0;
+                    int pageSize = ViewBag.PageSize ?? 10;
+                    int fromItem = totalItems == 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+                    int toItem = Math.Min(currentPage * pageSize, totalItems);
+                }
+
+                @if (totalPages > 1)
+                {
+                    <div class="bg-white border-x border-b border-outline-variant rounded-b-xl px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                        <div class="text-sm text-on-surface-variant">
+                            Hiển thị
+                            <span class="font-semibold text-on-surface">@fromItem</span>
+                            -
+                            <span class="font-semibold text-on-surface">@toItem</span>
+                            trong tổng số
+                            <span class="font-semibold text-on-surface">@totalItems</span>
+                            laptop
+                        </div>
+
+                        <div class="flex items-center gap-2">
+
+                            <a asp-controller="Admin"
+                               asp-action="Laptops"
+                               asp-route-q="@q"
+                               asp-route-brand="@selectedBrand"
+                               asp-route-status="@selectedStatus"
+                               asp-route-page="@(currentPage - 1)"
+                               class="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center no-underline @(currentPage <= 1 ? "pointer-events-none opacity-40" : "hover:bg-surface-container-low")">
+                                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                            </a>
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <a asp-controller="Admin"
+                                   asp-action="Laptops"
+                                   asp-route-q="@q"
+                                   asp-route-brand="@selectedBrand"
+                                   asp-route-status="@selectedStatus"
+                                   asp-route-page="@i"
+                                   class="w-9 h-9 rounded-lg border flex items-center justify-center font-semibold no-underline @(i == currentPage ? "bg-primary text-white border-primary" : "border-outline-variant text-on-surface hover:bg-surface-container-low")">
+                                    @i
+                                </a>
+                            }
+
+                            <a asp-controller="Admin"
+                               asp-action="Laptops"
+                               asp-route-q="@q"
+                               asp-route-brand="@selectedBrand"
+                               asp-route-status="@selectedStatus"
+                               asp-route-page="@(currentPage + 1)"
+                               class="w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center no-underline @(currentPage >= totalPages ? "pointer-events-none opacity-40" : "hover:bg-surface-container-low")">
+                                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+</div>

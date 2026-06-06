@@ -1,0 +1,140 @@
+﻿@model WebsiteLaptop.ViewModels.ProfileVM
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="bg-background min-h-[calc(100vh-90px)]">
+    <main class="max-w-[900px] mx-auto px-6 py-12">
+
+        <div class="mb-8">
+            <h1 class="text-[40px] leading-tight font-bold text-primary mb-2">
+                Thông tin cá nhân
+            </h1>
+
+            <p class="text-lg text-on-surface-variant">
+                Cập nhật thông tin tài khoản và địa chỉ nhận hàng của bạn.
+            </p>
+        </div>
+
+        <div class="bg-white border border-outline-variant rounded-xl shadow-[0px_4px_12px_rgba(0,0,0,0.05)] overflow-hidden">
+
+            <div class="p-6 border-b border-outline-variant bg-surface-container-low flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-secondary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[32px]">person</span>
+                </div>
+
+                <div>
+                    <h2 class="text-[24px] font-semibold text-on-surface">
+                        Hồ sơ tài khoản
+                    </h2>
+                    <p class="text-sm text-on-surface-variant">
+                        Email dùng để đăng nhập nên tạm thời không cho chỉnh sửa.
+                    </p>
+                </div>
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="Profile"
+                  method="post"
+                  class="p-6 space-y-6">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-error text-sm"></div>
+
+               
+                <div class="space-y-2">
+                    <label asp-for="Email" class="text-sm font-semibold text-on-surface-variant">
+                        Email
+                    </label>
+
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                            mail
+                        </span>
+
+                        <input asp-for="Email"
+                               readonly
+                               class="w-full h-[48px] pl-11 pr-4 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface-variant cursor-not-allowed" />
+                    </div>
+                </div>
+
+                
+                <div class="space-y-2">
+                    <label asp-for="FullName" class="text-sm font-semibold text-on-surface-variant">
+                        Họ và tên
+                    </label>
+
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                            badge
+                        </span>
+
+                        <input asp-for="FullName"
+                               class="w-full h-[48px] pl-11 pr-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                               placeholder="Nhập họ và tên" />
+                    </div>
+
+                    <span asp-validation-for="FullName" class="text-error text-sm"></span>
+                </div>
+
+              
+                <div class="space-y-2">
+                    <label asp-for="Phone" class="text-sm font-semibold text-on-surface-variant">
+                        Số điện thoại
+                    </label>
+
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
+                            call
+                        </span>
+
+                        <input asp-for="Phone"
+                               class="w-full h-[48px] pl-11 pr-4 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+                               placeholder="Nhập số điện thoại" />
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label asp-for="Address" class="text-sm font-semibold text-on-surface-variant">
+                        Địa chỉ
+                    </label>
+
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant">
+                            location_on
+                        </span>
+
+                        <textarea asp-for="Address"
+                                  rows="3"
+                                  class="w-full pl-11 pr-4 py-3 rounded-lg border border-outline-variant bg-white focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none"
+                                  placeholder="Nhập địa chỉ của bạn"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-outline-variant">
+                    <button type="submit"
+                            class="h-[48px] px-8 bg-primary text-white rounded-lg font-semibold hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[20px]">save</span>
+                        Cập nhật thông tin
+                    </button>
+                    <a asp-controller="Account"
+                       asp-action="ChangePassword"
+                       class="h-[48px] px-8 border border-outline-variant text-on-surface-variant rounded-lg font-semibold hover:text-primary hover:border-primary transition-all flex items-center justify-center gap-2 no-underline">
+                        <span class="material-symbols-outlined text-[20px]">lock_reset</span>
+                        Đổi mật khẩu
+                    </a>
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="h-[48px] px-8 border border-outline-variant text-on-surface-variant rounded-lg font-semibold hover:text-primary hover:border-primary transition-all flex items-center justify-center no-underline">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

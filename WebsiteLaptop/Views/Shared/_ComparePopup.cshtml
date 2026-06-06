@@ -1,0 +1,146 @@
+﻿@model List<WebsiteLaptop.Models.Laptop>
+
+@{
+    var items = Model ?? new List<WebsiteLaptop.Models.Laptop>();
+    int maxCompare = 3;
+    int selectedCount = items.Count;
+    bool canCompare = selectedCount >= 2;
+}
+
+@if (items.Any())
+{
+    <div id="comparePopup" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[1100px] px-4 z-50">
+        <div class="bg-white border border-outline-variant rounded-xl shadow-[0px_12px_24px_rgba(0,0,0,0.1)] overflow-hidden">
+
+            <div class="px-5 py-2 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+                <div>
+                    <h3 class="text-[20px] font-semibold text-primary">
+                        So sánh sản phẩm
+                    </h3>
+                    <p class="text-sm text-on-surface-variant">
+                        Chọn tối đa 3 laptop để so sánh
+                    </p>
+                </div>
+
+                <button type="button"
+                        onclick="closeComparePopup()"
+                        class="text-on-surface-variant hover:bg-surface-variant p-1 rounded-full transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="p-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
+
+                    <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                        @for (int i = 0; i < maxCompare; i++)
+                        {
+                            if (i < selectedCount)
+                            {
+                                var laptop = items[i];
+
+                                var imageName = laptop.Images?.FirstOrDefault(x => x.IsPrimary)?.url
+                                ?? laptop.Images?.FirstOrDefault()?.url;
+
+                                var image = string.IsNullOrEmpty(imageName)
+                                ? "/images/laptops/no_img.jpg"
+                                : imageName.StartsWith("/") ? imageName : "/images/laptops/" + imageName;
+
+                                <div class="relative bg-white border border-outline-variant rounded-lg p-2 group transition-all hover:shadow-md">
+
+                                    <form asp-controller="Compare"
+                                          asp-action="Remove"
+                                          method="post"
+                                          class="compare-remove-form absolute -top-2 -right-2 z-10">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="laptopId" value="@laptop.LaptopId" />
+
+                                        <button type="submit"
+                                                class="bg-error text-white rounded-full p-1 shadow-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                            <span class="material-symbols-outlined text-[16px]">close</span>
+                                        </button>
+                                    </form>
+
+                                    <a asp-controller="Laptop"
+                                       asp-action="Details"
+                                       asp-route-id="@laptop.LaptopId"
+                                       class="no-underline">
+                                        <div class="h-[90px] mb-2 overflow-hidden rounded bg-white flex items-center justify-center">
+                                            <img src="@image"
+                                                 alt="@laptop.Name"
+                                                 class="object-contain w-full h-full" />
+                                        </div>
+
+                                        <p class="text-xs text-on-surface font-semibold line-clamp-2 min-h-[34px]">
+                                            @laptop.Name
+                                        </p>
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="border-2 border-dashed border-outline-variant rounded-lg p-2 flex flex-col items-center justify-center bg-surface-container-low min-h-[130px]">
+                                    <div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center mb-3 text-on-surface-variant">
+                                        <span class="material-symbols-outlined">add</span>
+                                    </div>
+
+                                    <span class="text-sm text-on-surface-variant font-medium">
+                                        Ô trống
+                                    </span>
+
+                                    <span class="text-xs text-on-surface-variant text-center mt-1">
+                                        Chọn thêm sản phẩm từ danh sách
+                                    </span>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <p class="text-sm text-secondary italic leading-tight">
+                            Bạn cần chọn ít nhất 2 sản phẩm để bắt đầu so sánh
+                        </p>
+
+                        <div class="flex flex-col gap-2">
+                            @if (canCompare)
+                            {
+                                <a asp-controller="Compare"
+                                   asp-action="Index"
+                                   class="w-full h-[42px] bg-primary text-white font-semibold rounded-lg flex items-center justify-center gap-1 hover:opacity-90 active:scale-[0.98] transition-all no-underline">
+                                    <span class="material-symbols-outlined">compare_arrows</span>
+                                    So sánh ngay
+                                </a>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        disabled
+                                        class="w-full h-[42px] bg-surface-container-high text-on-surface-variant font-semibold rounded-lg flex items-center justify-center gap-1 cursor-not-allowed">
+                                    <span class="material-symbols-outlined">compare_arrows</span>
+                                    So sánh ngay
+                                </button>
+                            }
+
+                            <button type="button"
+                                    onclick="closeComparePopup()"
+                                    class="w-full h-[42px] bg-secondary-container text-on-secondary-container font-semibold rounded-lg hover:bg-secondary-fixed-dim active:scale-[0.98] transition-all">
+                                Đóng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <button id="compareFloatingButton"
+            type="button"
+            onclick="openComparePopup()"
+            class="hidden fixed bottom-6 left-5 z-[9998] bg-primary text-white rounded-full shadow-[0px_8px_20px_rgba(0,63,135,0.3)] px-4 py-2 text-sm font-semibold items-center gap-1.5 hover:bg-primary-container active:scale-[0.98] transition-all">
+        <span class="material-symbols-outlined text-[20px]">compare_arrows</span>
+        <span>So sánh (@selectedCount)</span>
+    </button>
+}
